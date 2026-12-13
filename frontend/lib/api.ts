@@ -22,6 +22,8 @@ type TaskResponse = {
   title: string;
   location: string;
   addressHidden?: Task["addressHidden"];
+  latitude?: number;
+  longitude?: number;
   budget: number;
   schedule: string;
   status: TaskStatus;
@@ -41,6 +43,7 @@ function mapTask(row: TaskResponse): Task {
     title: row.title,
     location: row.location,
     addressHidden: row.addressHidden,
+    point: row.latitude != null && row.longitude != null ? { lat: row.latitude, lng: row.longitude } : undefined,
     budget: row.budget,
     date: new Intl.DateTimeFormat("id-ID", {
       dateStyle: "medium",
@@ -141,6 +144,10 @@ type CreateTaskResponse = {
 export async function createTask(payload: {
   title: string;
   location: string;
+  /** Map point of the address, when it was picked on the map. */
+  point?: { lat: number; lng: number };
+  /** Google Maps place picked from the address suggestions. */
+  placeId?: string;
   budget: number;
   schedule: string;
   note: string;
@@ -153,6 +160,11 @@ export async function createTask(payload: {
   const form = new FormData();
   form.set("title", payload.title);
   form.set("location", payload.location);
+  if (payload.point) {
+    form.set("latitude", String(payload.point.lat));
+    form.set("longitude", String(payload.point.lng));
+    if (payload.placeId) form.set("placeId", payload.placeId);
+  }
   form.set("budget", String(payload.budget));
   form.set("schedule", payload.schedule);
   form.set("note", payload.note);

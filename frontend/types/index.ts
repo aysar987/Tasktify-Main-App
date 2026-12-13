@@ -38,6 +38,8 @@ export type Task = {
   location: string;
   /** Why `location` is only the general area: not taken yet, or the task ended over 7 days ago. */
   addressHidden?: "until_assigned" | "expired";
+  /** Map point of the address, when picked on the map; only sent with the full address. */
+  point?: { lat: number; lng: number };
   budget: number;
   date: string;
   status: TaskStatus;
