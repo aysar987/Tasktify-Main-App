@@ -143,9 +143,11 @@ export default function DashboardPage() {
           setTransitionEnabled(true);
           setDragOffset(0);
         }}
-        className="relative -mx-4 -mt-7 aspect-[2/1] touch-pan-y select-none overflow-hidden bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 md:aspect-[24/5] sm:-mx-6 lg:-mx-10 lg:-mt-10"
+        className="relative z-20 -mx-4 -mt-7 aspect-[2/1] touch-pan-y select-none bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 md:aspect-[24/5] sm:-mx-6 lg:-mx-10 lg:-mt-10"
       >
+        {/* clip only the slide track so the account menu can overflow the banner */}
         {slides.length > 0 && (
+          <div className="absolute inset-0 overflow-hidden">
           <div
             onTransitionEnd={(event) => {
               if (event.target !== event.currentTarget || slides.length < 2) return;
@@ -185,8 +187,10 @@ export default function DashboardPage() {
               </div>
             ))}
           </div>
+          </div>
         )}
-        <div className="absolute inset-x-4 top-4 z-20 flex items-center gap-3 sm:hidden">
+        {/* keep taps here out of the carousel's pointer capture so menu links still click */}
+        <div onPointerDown={(event) => event.stopPropagation()} className="absolute inset-x-4 top-4 z-20 flex items-center gap-3 sm:hidden">
           <form onSubmit={search} className="relative min-w-0 flex-1">
             <Search className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-500" />
             <input name="query" aria-label="Cari jasa atau lapak" placeholder="Cari jasa atau lapak..." className="min-h-11 w-full rounded-full border-0 bg-white/95 pl-12 pr-4 text-slate-900 shadow-sm outline-none focus:ring-4 focus:ring-white/50" />
