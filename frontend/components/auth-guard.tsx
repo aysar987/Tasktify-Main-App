@@ -26,11 +26,11 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
 
   if (!ready) {
     return (
-      <main className="grid min-h-dvh place-items-center bg-slate-50">
+      <main className="grid min-h-dvh place-items-center bg-canvas">
         <div className="flex flex-col items-center gap-4">
-          <Image src="/images/icon-tasktify.svg" alt="Tasktify" width={64} height={64} priority className="size-16 rounded-2xl shadow-md" />
-          <div className="flex items-center gap-3 font-semibold text-slate-600">
-            <LoaderCircle className="size-5 animate-spin text-orange-600" /> Memeriksa sesi...
+          <Image src="/images/icon-tasktify.svg" alt="Tasktify" width={64} height={64} priority className="size-16 rounded-icon shadow-icon" />
+          <div className="flex items-center gap-3 font-semibold text-ink-2">
+            <LoaderCircle className="size-5 animate-spin text-accent" /> Memeriksa sesi...
           </div>
         </div>
       </main>

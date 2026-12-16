@@ -57,15 +57,15 @@ export function ChatPushPrompt() {
   }[state];
 
   return (
-    <div className="mt-4 flex items-center gap-3 rounded-2xl border border-blue-100 bg-blue-50 p-4">
-      <BellRing className="size-6 shrink-0 text-blue-600" />
-      <p className="min-w-0 flex-1 text-sm leading-5 text-slate-700">{message}</p>
+    <div className="flex shrink-0 items-center gap-3 rounded-input bg-tint p-4">
+      <BellRing className="size-6 shrink-0 text-link" />
+      <p className="min-w-0 flex-1 text-small leading-5 text-ink-2">{message}</p>
       {state === "ask" && (
         <button
           type="button"
           onClick={() => void enable()}
           disabled={busy}
-          className="shrink-0 cursor-pointer rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn btn-primary min-h-10 shrink-0 px-4 text-small"
         >
           Aktifkan
         </button>

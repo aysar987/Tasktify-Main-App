@@ -18,12 +18,12 @@ export function OpeningHoursCard({ hours }: { hours: OperatingHours }) {
   const today = lapakClock(now).day;
 
   return (
-    <div className="rounded-[24px] bg-white p-6 shadow-sm">
+    <div className="card p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-[var(--font-manrope)] text-lg font-extrabold text-slate-950">Jam operasional</h2>
+        <h2 className="text-card-title text-ink">Jam operasional</h2>
         {openNow !== undefined && (
           <span
-            className={`rounded-full px-3 py-1 text-xs font-bold ${openNow ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200" : "bg-slate-100 text-slate-600 ring-1 ring-slate-200"}`}
+            className={`rounded-full px-3 py-1 text-xs font-bold ${openNow ? "bg-success-bg text-success-fg ring-1 ring-success-bg" : "bg-soft text-ink-2 ring-1 ring-focus"}`}
           >
             {openNow ? "Buka sekarang" : "Tutup sekarang"}
           </span>
@@ -31,7 +31,7 @@ export function OpeningHoursCard({ hours }: { hours: OperatingHours }) {
       </div>
       {anySet ? (
         <>
-          <ul className="mt-3 space-y-1 text-sm text-slate-600">
+          <ul className="mt-3 space-y-1 text-meta text-ink-2">
             {LISTING_DAYS.map(({ key, label, number }) => {
               const isToday = number === today;
               const day = hours[key];
@@ -39,24 +39,24 @@ export function OpeningHoursCard({ hours }: { hours: OperatingHours }) {
                 <li
                   key={key}
                   aria-current={isToday ? "date" : undefined}
-                  className={`flex justify-between gap-3 rounded-lg px-2 py-1 ${isToday ? "bg-blue-50 font-bold text-slate-950" : ""}`}
+                  className={`flex justify-between gap-3 rounded-icon-sm px-2 py-1 ${isToday ? "bg-tint font-bold text-ink" : ""}`}
                 >
                   <span>
                     {label}
-                    {isToday && <span className="ml-2 text-xs font-semibold text-blue-700">Hari ini</span>}
+                    {isToday && <span className="ml-2 text-xs font-semibold text-link">Hari ini</span>}
                   </span>
                   <span>
                     {formatDayHours(day)}
-                    {isOvernight(day) && <span className="ml-1 text-xs font-normal text-slate-500">(hari berikutnya)</span>}
+                    {isOvernight(day) && <span className="ml-1 text-xs font-normal text-muted">(hari berikutnya)</span>}
                   </span>
                 </li>
               );
             })}
           </ul>
-          <p className="mt-3 text-xs text-slate-400">Waktu dalam WITA.</p>
+          <p className="mt-3 text-xs text-muted">Waktu dalam WITA.</p>
         </>
       ) : (
-        <p className="mt-3 text-sm text-slate-500">Jam buka belum diatur.</p>
+        <p className="mt-3 text-meta text-muted">Jam buka belum diatur.</p>
       )}
     </div>
   );

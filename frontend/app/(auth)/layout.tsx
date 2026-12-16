@@ -15,7 +15,7 @@ function subscribeToDesktop(onChange: () => void) {
 const getDesktopSnapshot = () => window.matchMedia(desktopQuery).matches;
 const getServerDesktopSnapshot = () => false;
 
-const BORDER = 4; // border 2px atas + bawah
+const BORDER = 0; // kartu tanpa border
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -50,15 +50,15 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
   const animateHeight = isDesktop && !reduceMotion && innerHeight !== null;
 
   return (
-    <main className="relative flex min-h-dvh items-center justify-center bg-white px-6 py-10 font-[var(--font-poppins)] md:px-8 md:py-16">
-      <div className="absolute left-6 top-5 hidden md:block lg:left-10 lg:top-8">
+    <main className="relative flex min-h-dvh items-center justify-center bg-gradient-auth px-4 pb-10 pt-24 sm:px-6 md:px-8 md:py-24">
+      <div className="absolute left-5 top-6 sm:left-8 lg:left-10 lg:top-8">
         <Image
           src="/images/wordmark-tasktify.svg"
           alt="Tasktify."
-          width={140}
-          height={39}
+          width={144}
+          height={40}
           priority
-          className="h-[39px] w-[140px] object-contain object-left"
+          className="h-10 w-[144px] object-contain object-left"
         />
       </div>
 
@@ -66,16 +66,16 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         initial={false}
         animate={{ height: animateHeight ? innerHeight! + BORDER : "auto" }}
         transition={{ duration: 0.3, ease: "easeInOut" }}
-        className="w-full max-w-[420px] md:overflow-hidden md:rounded-[32px] md:border-2 md:border-[#4A90E2] md:bg-white md:shadow-[6px_8px_0_rgba(0,0,0,0.2)]"
+        className="w-full max-w-[460px] overflow-hidden rounded-form bg-surface shadow-auth"
       >
-        <div ref={innerRef} className="md:p-8">
+        <div ref={innerRef} className="px-6 py-8 sm:px-10 sm:py-10">
           <Image
             src="/images/logo-tasktify.svg"
             alt="Maskot Tasktify"
             width={72}
             height={72}
             priority
-            className="mx-auto mb-4 size-[72px] object-contain md:size-12"
+            className="mx-auto mb-5 size-14 object-contain"
           />
           <motion.div
             key={pathname}

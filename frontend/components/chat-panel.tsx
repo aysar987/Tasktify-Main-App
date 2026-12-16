@@ -24,12 +24,12 @@ const NO_MESSAGES: Message[] = [];
 const MESSAGE_MAX = 2000;
 const messageTime = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
-// Bubble corners are fully round (50) except the "tail" corner (15) at the bottom
+// Bubble corners are round (18) except the "tail" corner (4) at the bottom
 // on the sender's side. A bubble stacked under one from the same person also
 // flattens its top corner on that side, so a run of messages reads as one block.
 function bubbleRadius(mine: boolean, joinsPrevious: boolean) {
-  const round = "50px";
-  const tail = "15px";
+  const round = "18px";
+  const tail = "4px";
   // top-left top-right bottom-right bottom-left
   return mine
     ? `${round} ${joinsPrevious ? tail : round} ${tail} ${round}`
@@ -252,229 +252,254 @@ export function ChatPanel({
 
   if (startingChat)
     return (
-      <>
+      <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-6">
         <PageHeader title="Chat" />
-        <p className="py-16 text-center text-slate-500">Memulai percakapan...</p>
-      </>
+        <p className="py-16 text-center text-muted">Memulai percakapan...</p>
+      </div>
     );
 
   if (!conversations.length)
     return (
-      <>
-      <PageHeader title="Chat" />
-      <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-20 text-center">
-        <MessageSquareText className="mx-auto size-10 text-slate-400" />
-        <h2 className="mt-4 font-[var(--font-manrope)] text-xl font-extrabold">
-          Belum ada percakapan
-        </h2>
-        <p className="mt-2 text-slate-500">
-          Percakapan muncul setelah task memiliki penyedia.
-        </p>
-        {error && <p className="mt-3 text-sm text-red-700">{error}</p>}
+      <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-6">
+        <PageHeader title="Chat" />
+        <div className="card flex flex-col items-center px-6 py-16 text-center">
+          <span className="icon-box">
+            <MessageSquareText className="size-7 text-white" />
+          </span>
+          <h2 className="mt-5 text-card-title font-extrabold text-ink">Belum ada percakapan</h2>
+          <p className="mt-2 text-body text-muted">Percakapan muncul setelah task memiliki penyedia.</p>
+          {error && <p className="mt-3 text-small font-semibold text-required">{error}</p>}
+        </div>
       </div>
-      </>
     );
 
   const filtered = newestFirst(conversations).filter((chat) =>
     `${chat.counterpartName} ${chat.task?.title ?? ""}`.toLowerCase().includes(query.toLowerCase()),
   );
-
-  if (mobileView === "chat" && active)
-    return (
-      <div className="flex h-[calc(100dvh-3.5rem)] min-h-[420px] flex-col lg:h-[calc(100dvh-5rem)]">
-        <header className="flex min-h-16 shrink-0 items-center gap-3 border-b border-slate-200 pb-4">
-          <button
-            type="button"
-            onClick={() => {
-              scrolledFor.current = undefined;
-              if (returnTo) {
-                router.push(returnTo);
-                return;
-              }
-              setMobileView("list");
-              void refreshConversations().catch(() => undefined);
-            }}
-            aria-label={returnTo ? "Kembali ke task" : "Kembali ke daftar percakapan"}
-            className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg hover:bg-slate-100"
-          >
-            <ArrowLeft className="size-5" />
-          </button>
-          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-blue-500 text-white">
-            <UserRound className="size-6" strokeWidth={1.6} />
-          </span>
-          <span className="min-w-0">
-            <strong className="block truncate">{active.counterpartName}</strong>
-            <span className="block truncate text-xs text-slate-500">{conversationSubtitle(active)}</span>
-          </span>
-        </header>
-        {active.task && <PinnedTaskCard task={active.task} />}
-        <div
-          ref={scrollRef}
-          onScroll={(event) => {
-            const list = event.currentTarget;
-            stickToBottom.current = list.scrollHeight - list.scrollTop - list.clientHeight < 120;
-          }}
-          className="flex flex-1 flex-col overflow-y-auto bg-slate-50 p-4 sm:p-5"
-        >
-          {messages.map((message, index) => {
-            const mine = message.senderId === userId;
-            const joinsPrevious = index > 0 && messages[index - 1].senderId === message.senderId;
-            return (
-              <div
-                key={message.id}
-                className={`flex ${mine ? "justify-end" : "justify-start"} ${index === 0 ? "" : joinsPrevious ? "mt-1" : "mt-3"}`}
-              >
-                <div
-                  style={{ borderRadius: bubbleRadius(mine, joinsPrevious) }}
-                  className={`flex max-w-[80%] items-end gap-2 px-5 py-2 text-sm leading-6 ${mine ? "bg-[#1B8FDF] text-white" : "border border-slate-200 bg-white text-slate-700"}`}
-                >
-                  <p className="min-w-0 whitespace-pre-wrap break-words">{message.body}</p>
-                  <span className={`flex shrink-0 items-center gap-1 text-xs leading-6 ${mine ? "text-white/85" : "text-slate-400"}`}>
-                    <time dateTime={message.createdAt}>{messageTime.format(new Date(message.createdAt))}</time>
-                    {mine &&
-                      (message.readAt ? (
-                        <span role="img" aria-label="Sudah dibaca" title="Sudah dibaca">
-                          <CheckCheck className="size-4 text-[#45DF1B]" />
-                        </span>
-                      ) : (
-                        <span role="img" aria-label="Terkirim" title="Terkirim">
-                          <Check className="size-4 text-white/70" />
-                        </span>
-                      ))}
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        {error && (
-          <p role="alert" className="mt-3 shrink-0 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">
-            {error}
-          </p>
-        )}
-        {active.readOnly ? (
-          <p role="status" className="flex shrink-0 items-start gap-2 border-t border-slate-200 pt-4 text-sm leading-6 text-slate-600">
-            <Lock className="mt-1 size-4 shrink-0 text-slate-400" />
-            Percakapan ini sudah ditutup karena task telah berakhir lebih dari 7 hari. Anda masih bisa membaca pesan sebelumnya.
-          </p>
-        ) : (
-        <>
-        {active.closesAt && (
-          <p className="shrink-0 pt-3 text-xs text-slate-500">
-            Task sudah berakhir. Anda masih bisa mengirim pesan sampai {closingDate.format(new Date(active.closesAt))}.
-          </p>
-        )}
-        <form onSubmit={submit} className="flex shrink-0 items-start gap-3 border-t border-slate-200 pt-4">
-          <span className="flex min-w-0 flex-1 flex-col">
-            <textarea
-              ref={draftRef}
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              onKeyDown={(event) => {
-                // Enter sends; Shift+Enter adds a new line (not while composing text, e.g. IME).
-                if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-                  event.preventDefault();
-                  event.currentTarget.form?.requestSubmit();
-                }
-              }}
-              rows={1}
-              maxLength={MESSAGE_MAX}
-              aria-label="Tulis pesan"
-              aria-describedby="message-hint"
-              placeholder="Tulis pesan..."
-              className="max-h-36 min-h-12 w-full resize-none rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100"
-            />
-            <span id="message-hint" className="mt-1 flex justify-between gap-2 text-xs text-slate-400">
-              <span className="hidden sm:inline">Enter untuk kirim, Shift+Enter untuk baris baru</span>
-              {draft.length >= MESSAGE_MAX - 200 && (
-                <span className={`ml-auto tabular-nums ${draft.length >= MESSAGE_MAX ? "text-red-600" : ""}`}>
-                  {draft.length}/{MESSAGE_MAX}
-                </span>
-              )}
-            </span>
-          </span>
-          <button
-            type="submit"
-            disabled={!draft.trim() || sending}
-            aria-label="Kirim pesan"
-            className="grid size-12 cursor-pointer place-items-center rounded-xl bg-blue-600 text-white disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Send className="size-5" />
-          </button>
-        </form>
-        </>
-        )}
-      </div>
-    );
+  // Phones show either the list or the open chat; desktop shows both side by side.
+  const chatOpen = mobileView === "chat" && active ? active : undefined;
 
   return (
-    <div>
-      <PageHeader title="Chat" />
-      <label className="relative block">
-        <span className="sr-only">Cari percakapan</span>
-        <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" />
-        <input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Cari nama atau task..."
-          className="min-h-12 w-full rounded-2xl border-0 bg-slate-100 pl-12 pr-4 text-base outline-none placeholder:text-slate-400 focus:ring-4 focus:ring-blue-100"
-        />
-      </label>
+    <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-6 lg:h-[calc(100dvh-5rem)] lg:min-h-[560px]">
+      <div className={`shrink-0 ${chatOpen ? "hidden lg:block" : ""}`}>
+        <PageHeader title="Chat" />
+      </div>
 
-      <ChatPushPrompt />
+      <div className="lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(300px,360px)_1fr] lg:gap-6">
+        <section
+          aria-label="Percakapan Anda"
+          className={`card flex-col gap-4 p-4 sm:p-5 lg:min-h-0 ${chatOpen ? "hidden lg:flex" : "flex"}`}
+        >
+          <label className="relative block shrink-0">
+            <span className="sr-only">Cari percakapan</span>
+            <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted" />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Cari nama atau task..."
+              className="h-12 w-full rounded-pill border-[1.5px] border-transparent bg-soft pl-12 pr-4 text-body text-ink outline-none transition focus:border-accent focus:bg-white focus:ring-4 focus:ring-focus"
+            />
+          </label>
 
-      <h2 className="mb-1 mt-6 font-[var(--font-manrope)] text-2xl font-extrabold text-slate-950">
-        Percakapan Anda
-      </h2>
+          <ChatPushPrompt />
 
-      {error && (
-        <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">
-          {error}
-        </p>
-      )}
+          <h2 className="shrink-0 text-card-title font-extrabold text-ink">Percakapan Anda</h2>
 
-      <div>
-        {filtered.map((chat) => (
-          <button
-            key={chat.id}
-            type="button"
-            onClick={() => {
-              setActive(chat);
-              setError("");
-              setConversations((current) =>
-                current.map((item) => (item.id === chat.id ? { ...item, unreadCount: 0 } : item)),
-              );
-              setMobileView("chat");
-            }}
-            className="flex w-full cursor-pointer items-center gap-3 border-b border-slate-100 py-4 text-left"
-          >
-            <span className="grid size-14 shrink-0 place-items-center rounded-full bg-blue-500 text-white">
-              <UserRound className="size-7" strokeWidth={1.6} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <strong className={`block truncate text-base text-slate-950 ${chat.unreadCount > 0 ? "font-extrabold" : ""}`}>
-                {chat.counterpartName}
-              </strong>
-              <span className={`mt-0.5 block truncate text-sm ${chat.unreadCount > 0 ? "font-semibold text-slate-800" : "text-slate-500"}`}>
-                {conversationSubtitle(chat)}
-              </span>
-            </span>
-            <span className="flex shrink-0 flex-col items-end gap-1.5">
-              <span className={`text-sm ${chat.unreadCount > 0 ? "font-semibold text-blue-600" : "text-slate-400"}`}>
-                {formatChatDate(chat.updatedAt)}
-              </span>
-              {chat.unreadCount > 0 && (
-                <span
-                  role="status"
-                  aria-label={`${chat.unreadCount} pesan belum dibaca`}
-                  className="grid h-6 min-w-6 place-items-center rounded-full bg-blue-600 px-1.5 text-xs font-bold text-white"
+          {error && !chatOpen && (
+            <p role="alert" className="shrink-0 rounded-input border border-danger-line bg-danger-bg p-4 text-meta font-semibold text-danger-fg">
+              {error}
+            </p>
+          )}
+
+          <div className="-mx-1 flex flex-col gap-1 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+            {filtered.map((chat) => {
+              const selected = chatOpen?.id === chat.id;
+              return (
+                <button
+                  key={chat.id}
+                  type="button"
+                  aria-current={selected ? "true" : undefined}
+                  onClick={() => {
+                    setActive(chat);
+                    setError("");
+                    setConversations((current) =>
+                      current.map((item) => (item.id === chat.id ? { ...item, unreadCount: 0 } : item)),
+                    );
+                    setMobileView("chat");
+                  }}
+                  className={`focus-ring mx-1 flex min-h-[72px] w-[calc(100%-0.5rem)] cursor-pointer items-center gap-3 rounded-nav px-3 py-3 text-left transition ${selected ? "bg-tint" : "hover:bg-soft"}`}
                 >
-                  {chat.unreadCount > 99 ? "99+" : chat.unreadCount}
-                </span>
-              )}
+                  <span className="grid size-12 shrink-0 place-items-center rounded-full bg-gradient-icon text-white">
+                    <UserRound className="size-6" strokeWidth={1.8} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <strong className={`block truncate text-[15px] text-ink ${chat.unreadCount > 0 ? "font-extrabold" : "font-bold"}`}>
+                      {chat.counterpartName}
+                    </strong>
+                    <span className={`mt-0.5 block truncate text-small ${chat.unreadCount > 0 ? "font-semibold text-ink" : "text-muted"}`}>
+                      {conversationSubtitle(chat)}
+                    </span>
+                  </span>
+                  <span className="flex shrink-0 flex-col items-end gap-1.5">
+                    <span className={`text-[12px] ${chat.unreadCount > 0 ? "font-bold text-link" : "text-muted"}`}>
+                      {formatChatDate(chat.updatedAt)}
+                    </span>
+                    {chat.unreadCount > 0 && (
+                      <span
+                        role="status"
+                        aria-label={`${chat.unreadCount} pesan belum dibaca`}
+                        className="grid h-[22px] min-w-[22px] place-items-center rounded-full bg-badge px-1.5 text-[12px] font-bold text-white"
+                      >
+                        {chat.unreadCount > 99 ? "99+" : chat.unreadCount}
+                      </span>
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {chatOpen ? (
+          <section
+            aria-label={`Percakapan dengan ${chatOpen.counterpartName}`}
+            className="card flex h-[calc(100dvh-3.5rem)] min-h-[420px] flex-col overflow-hidden lg:h-auto lg:min-h-0"
+          >
+            <header className="flex min-h-[72px] shrink-0 items-center gap-3 border-b border-line px-4 py-3 sm:px-5">
+              <button
+                type="button"
+                onClick={() => {
+                  scrolledFor.current = undefined;
+                  if (returnTo) {
+                    router.push(returnTo);
+                    return;
+                  }
+                  setMobileView("list");
+                  void refreshConversations().catch(() => undefined);
+                }}
+                aria-label={returnTo ? "Kembali ke task" : "Kembali ke daftar percakapan"}
+                className="focus-ring grid size-10 shrink-0 cursor-pointer place-items-center rounded-full text-ink hover:bg-soft"
+              >
+                <ArrowLeft className="size-5" />
+              </button>
+              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-gradient-icon text-white">
+                <UserRound className="size-6" strokeWidth={1.8} />
+              </span>
+              <span className="min-w-0">
+                <strong className="block truncate text-[16px] font-extrabold text-ink">{chatOpen.counterpartName}</strong>
+                <span className="block truncate text-small text-muted">{conversationSubtitle(chatOpen)}</span>
+              </span>
+            </header>
+            {chatOpen.task && (
+              <div className="shrink-0 px-4 pt-3 sm:px-5">
+                <PinnedTaskCard task={chatOpen.task} />
+              </div>
+            )}
+            <div
+              ref={scrollRef}
+              onScroll={(event) => {
+                const list = event.currentTarget;
+                stickToBottom.current = list.scrollHeight - list.scrollTop - list.clientHeight < 120;
+              }}
+              className="flex flex-1 flex-col overflow-y-auto px-4 py-5 sm:px-5"
+            >
+              {messages.map((message, index) => {
+                const mine = message.senderId === userId;
+                const joinsPrevious = index > 0 && messages[index - 1].senderId === message.senderId;
+                return (
+                  <div
+                    key={message.id}
+                    className={`flex ${mine ? "justify-end" : "justify-start"} ${index === 0 ? "" : joinsPrevious ? "mt-1" : "mt-3"}`}
+                  >
+                    <div
+                      style={{ borderRadius: bubbleRadius(mine, joinsPrevious) }}
+                      className={`flex max-w-[80%] flex-col px-4 py-2.5 text-[15px] leading-6 ${mine ? "bg-gradient-primary text-white" : "bg-soft text-ink"}`}
+                    >
+                      <p className="min-w-0 whitespace-pre-wrap break-words">{message.body}</p>
+                      <span className={`mt-0.5 flex items-center gap-1 self-end text-[12px] leading-4 ${mine ? "text-white/85" : "text-muted"}`}>
+                        <time dateTime={message.createdAt}>{messageTime.format(new Date(message.createdAt))}</time>
+                        {mine &&
+                          (message.readAt ? (
+                            <span role="img" aria-label="Sudah dibaca" title="Sudah dibaca">
+                              <CheckCheck className="size-4 text-white" />
+                            </span>
+                          ) : (
+                            <span role="img" aria-label="Terkirim" title="Terkirim">
+                              <Check className="size-4 text-white/70" />
+                            </span>
+                          ))}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            {error && (
+              <p role="alert" className="mx-4 mb-3 shrink-0 rounded-input border border-danger-line bg-danger-bg p-3 text-meta font-semibold text-danger-fg sm:mx-5">
+                {error}
+              </p>
+            )}
+            {chatOpen.readOnly ? (
+              <p role="status" className="flex shrink-0 items-start gap-2 border-t border-line px-4 py-4 text-meta leading-6 text-ink-2 sm:px-5">
+                <Lock className="mt-1 size-4 shrink-0 text-muted" />
+                Percakapan ini sudah ditutup karena task telah berakhir lebih dari 7 hari. Anda masih bisa membaca pesan sebelumnya.
+              </p>
+            ) : (
+              <div className="shrink-0 border-t border-line px-4 pb-4 pt-3 sm:px-5">
+                {chatOpen.closesAt && (
+                  <p className="pb-3 text-[12px] text-muted">
+                    Task sudah berakhir. Anda masih bisa mengirim pesan sampai {closingDate.format(new Date(chatOpen.closesAt))}.
+                  </p>
+                )}
+                <form onSubmit={submit} className="flex items-start gap-3">
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <textarea
+                      ref={draftRef}
+                      value={draft}
+                      onChange={(event) => setDraft(event.target.value)}
+                      onKeyDown={(event) => {
+                        // Enter sends; Shift+Enter adds a new line (not while composing text, e.g. IME).
+                        if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                          event.preventDefault();
+                          event.currentTarget.form?.requestSubmit();
+                        }
+                      }}
+                      rows={1}
+                      maxLength={MESSAGE_MAX}
+                      aria-label="Tulis pesan"
+                      aria-describedby="message-hint"
+                      placeholder="Tulis pesan..."
+                      className="max-h-36 min-h-[52px] w-full resize-none rounded-[26px] border-[1.5px] border-field bg-white px-5 py-[13px] text-body leading-6 text-ink outline-none transition focus:border-accent focus:ring-4 focus:ring-focus"
+                    />
+                    <span id="message-hint" className="mt-1.5 flex justify-between gap-2 px-2 text-[12px] text-muted">
+                      <span className="hidden sm:inline">Enter untuk kirim, Shift+Enter untuk baris baru</span>
+                      {draft.length >= MESSAGE_MAX - 200 && (
+                        <span className={`ml-auto tabular-nums ${draft.length >= MESSAGE_MAX ? "text-required" : ""}`}>
+                          {draft.length}/{MESSAGE_MAX}
+                        </span>
+                      )}
+                    </span>
+                  </span>
+                  <button
+                    type="submit"
+                    disabled={!draft.trim() || sending}
+                    aria-label="Kirim pesan"
+                    className="btn btn-primary size-[52px] shrink-0 px-0"
+                  >
+                    <Send className="size-5" />
+                  </button>
+                </form>
+              </div>
+            )}
+          </section>
+        ) : (
+          <section aria-hidden="true" className="card hidden flex-col items-center justify-center gap-4 p-10 text-center lg:flex">
+            <span className="icon-box">
+              <MessageSquareText className="size-7 text-white" />
             </span>
-          </button>
-        ))}
+            <p className="max-w-[280px] text-body text-muted">Pilih percakapan untuk mulai mengobrol.</p>
+          </section>
+        )}
       </div>
     </div>
   );
@@ -495,17 +520,17 @@ function PinnedTaskCard({ task }: { task: ConversationTask }) {
   return (
     <Link
       href={`/tasks/${encodeURIComponent(task.id)}`}
-      className="mt-3 flex shrink-0 items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 transition hover:border-orange-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-200"
+      className="focus-ring flex items-center gap-3 rounded-input border border-line bg-soft-blue p-3 transition hover:border-accent"
     >
       <TaskThumbnail images={task.images} className="size-12" />
       <span className="min-w-0 flex-1">
-        <strong className="block truncate text-sm text-slate-950">{task.title}</strong>
-        <span className="mt-0.5 block truncate text-xs text-slate-500">
+        <strong className="block truncate text-meta font-bold text-ink">{task.title}</strong>
+        <span className="mt-0.5 block truncate text-[12px] text-muted">
           {rupiah(task.budget)} · {taskDate.format(new Date(task.schedule))}
         </span>
       </span>
       <StatusBadge status={task.status} />
-      <ChevronRight className="size-4 shrink-0 text-slate-400" />
+      <ChevronRight className="size-4 shrink-0 text-muted" />
     </Link>
   );
 }

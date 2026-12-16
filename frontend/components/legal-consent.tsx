@@ -39,33 +39,33 @@ export function LegalConsent({ consent }: { consent: ReturnType<typeof useLegalC
   return (
     <div>
       {consent.termsChanged && (
-        <p className="mb-2 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+        <p className="mb-2 rounded-input bg-warn-bg p-3 text-meta text-warn-fg">
           Syarat & Ketentuan dan Kebijakan Privasi telah diperbarui. Baca dan setujui versi terbaru untuk melanjutkan.
         </p>
       )}
-      <label className="flex cursor-pointer items-start gap-3 text-sm leading-6 text-slate-700">
+      <label className="flex cursor-pointer items-start gap-3 text-meta leading-6 text-ink-2">
         <input
           type="checkbox"
           checked={consent.accepted}
           onChange={(event) => consent.setAccepted(event.target.checked)}
           aria-invalid={consent.showRequired}
           aria-describedby={consent.showRequired ? "legal-consent-required" : undefined}
-          className="mt-1 size-4 shrink-0 accent-[#4294F7]"
+          className="mt-1 size-[18px] shrink-0 accent-accent"
         />
         <span>
           Saya menyetujui{" "}
           {/* New tab: what the user already typed on this page stays as it is. */}
-          <Link href="/terms-of-service" target="_blank" rel="noreferrer" className="font-bold text-[#2879D8] underline">
+          <Link href="/terms-of-service" target="_blank" rel="noreferrer" className="focus-ring rounded font-bold text-link underline">
             Syarat & Ketentuan
           </Link>{" "}
           dan{" "}
-          <Link href="/privacy-policy" target="_blank" rel="noreferrer" className="font-bold text-[#2879D8] underline">
+          <Link href="/privacy-policy" target="_blank" rel="noreferrer" className="focus-ring rounded font-bold text-link underline">
             Kebijakan Privasi
           </Link>
         </span>
       </label>
       {consent.showRequired && (
-        <p id="legal-consent-required" role="alert" className="mt-1.5 pl-7 text-sm font-semibold text-red-700">
+        <p id="legal-consent-required" role="alert" className="mt-1.5 pl-[30px] text-small font-semibold text-required">
           {CONSENT_REQUIRED_MESSAGE}
         </p>
       )}

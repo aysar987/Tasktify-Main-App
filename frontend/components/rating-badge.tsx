@@ -22,7 +22,7 @@ export function RatingBadge({
       <span
         title="Belum ada ulasan"
         aria-label="Baru, belum ada ulasan"
-        className={`inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200 ${className}`}
+        className={`badge shrink-0 bg-success-bg text-success-fg ${className}`}
       >
         <Sparkles className="size-3.5" aria-hidden="true" /> Baru
       </span>
@@ -32,11 +32,11 @@ export function RatingBadge({
   return (
     <span
       aria-label={`Rating ${average} dari 5, ${reviewCount} ulasan`}
-      className={`inline-flex shrink-0 items-center gap-1 font-bold text-slate-800 ${size === "md" ? "text-base" : "text-sm"} ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1 font-bold text-ink ${size === "md" ? "text-base" : "text-meta"} ${className}`}
     >
-      <Star className={`${iconSize} fill-amber-400 text-amber-400`} aria-hidden="true" />
+      <Star className={`${iconSize} fill-star text-star`} aria-hidden="true" />
       {average}
-      <span className="font-normal text-slate-500">({reviewCount})</span>
+      <span className="font-normal text-muted">({reviewCount})</span>
     </span>
   );
 }

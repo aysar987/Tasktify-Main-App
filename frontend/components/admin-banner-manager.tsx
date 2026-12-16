@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { BannerCropModal, BannerCropPreset } from "@/components/banner-crop-modal";
 import { createBanner, deleteBanner, getAdminBanners, updateBanner } from "@/lib/api";
-import { FieldLabelText, inputClass, primaryButton, secondaryButton } from "@/components/ui";
+import { FieldLabelText, inputClass, neutralButton, primaryButton } from "@/components/ui";
 import type { Banner } from "@/types";
 
 type FormState = {
@@ -215,8 +215,8 @@ export function AdminBannerManager() {
 
   return (
     <div>
-      <div className="mb-5 flex items-center justify-between gap-4">
-        <p className="text-sm leading-6 text-slate-600">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <p className="text-meta leading-6 text-ink-2">
           Unggah banner mobile (2:1) dan desktop (24:5). Jika hanya satu ukuran diunggah, gambar itu digunakan untuk keduanya.
         </p>
         {editingId === null && (
@@ -227,14 +227,14 @@ export function AdminBannerManager() {
       </div>
 
       {error && (
-        <p role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">
+        <p role="alert" className="mb-5 rounded-input border border-danger-line bg-danger-bg p-4 text-meta font-semibold text-danger-fg">
           {error}
         </p>
       )}
 
       {editingId !== null && (
-        <form onSubmit={submit} className="mb-6 space-y-4 rounded-2xl border border-orange-200 bg-orange-50/50 p-5">
-          <h3 className="font-[var(--font-manrope)] text-lg font-extrabold">
+        <form onSubmit={submit} className="card mb-6 space-y-5 p-6 sm:p-8">
+          <h3 className="text-[20px] font-extrabold text-ink">
             {editingId === "new" ? "Banner baru" : "Edit banner"}
           </h3>
 
@@ -258,7 +258,7 @@ export function AdminBannerManager() {
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block text-sm font-bold text-slate-700">
+            <label className="block text-[15px] font-bold text-ink">
               <FieldLabelText label="Tautan tujuan" required />
               <input
                 value={form.href}
@@ -268,9 +268,9 @@ export function AdminBannerManager() {
                 className={inputClass}
                 placeholder="/marketplace"
               />
-              <span className="mt-1.5 block text-xs font-normal text-slate-500">Halaman yang dibuka saat foto diklik, harus diawali &quot;/&quot;</span>
+              <span className="mt-1.5 block text-small font-normal text-muted">Halaman yang dibuka saat foto diklik, harus diawali &quot;/&quot;</span>
             </label>
-            <label className="block text-sm font-bold text-slate-700">
+            <label className="block text-[15px] font-bold text-ink">
               Urutan tampil
               <input
                 type="number"
@@ -280,17 +280,17 @@ export function AdminBannerManager() {
               />
             </label>
           </div>
-          <label className="flex items-center gap-2 text-sm font-bold text-slate-700">
+          <label className="flex items-center gap-2 text-[15px] font-bold text-ink">
             <input
               type="checkbox"
               checked={form.active}
               onChange={(event) => setForm({ ...form, active: event.target.checked })}
-              className="size-4 rounded border-slate-300"
+              className="size-[18px] rounded border-field accent-accent"
             />
             Aktif (ditampilkan di dashboard)
           </label>
-          <div className="flex flex-col-reverse gap-3 border-t border-orange-200 pt-4 sm:flex-row sm:justify-end">
-            <button type="button" onClick={cancelEdit} className={secondaryButton}>
+          <div className="flex flex-col-reverse gap-3 border-t border-line pt-4 sm:flex-row sm:justify-end">
+            <button type="button" onClick={cancelEdit} className={neutralButton}>
               Batal
             </button>
             <button type="submit" disabled={saving} className={primaryButton}>
@@ -301,38 +301,38 @@ export function AdminBannerManager() {
       )}
 
       {loading ? (
-        <p className="py-16 text-center text-slate-500">Memuat...</p>
+        <p className="py-16 text-center text-muted">Memuat...</p>
       ) : banners.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center text-slate-500">
+        <div className="card px-6 py-16 text-center text-body text-muted">
           Belum ada banner. Tambahkan banner pertama untuk dashboard.
         </div>
       ) : (
         <div className="space-y-3">
           {banners.map((banner) => (
-            <div key={banner.id} className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4">
-              <GripVertical className="size-4 shrink-0 text-slate-300" />
+            <div key={banner.id} className="card flex items-center gap-4 p-4">
+              <GripVertical className="size-4 shrink-0 text-muted" />
               <div className="grid w-36 shrink-0 gap-1">
-                <div className="relative aspect-[2/1] overflow-hidden rounded-lg bg-slate-100">
+                <div className="relative aspect-[2/1] overflow-hidden rounded-icon-sm bg-image-empty">
                   <Image unoptimized src={banner.mobileImageUrl || banner.imageUrl} alt="" fill className="object-contain" />
                 </div>
-                <span className="text-center text-xs text-slate-500">Mobile / Desktop</span>
+                <span className="text-center text-[12px] text-muted">Mobile / Desktop</span>
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <strong className="truncate text-sm">{banner.href}</strong>
+                  <strong className="truncate text-[15px] font-bold text-ink">{banner.href}</strong>
                   {!banner.active && (
-                    <span className="shrink-0 rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-500">
+                    <span className="badge shrink-0 bg-soft text-muted">
                       Nonaktif
                     </span>
                   )}
                 </div>
-                <p className="truncate text-xs text-slate-500">urutan {banner.sortOrder}</p>
+                <p className="truncate text-small text-muted">urutan {banner.sortOrder}</p>
               </div>
               <button
                 type="button"
                 onClick={() => startEdit(banner)}
                 aria-label="Ubah banner"
-                className="grid size-10 shrink-0 place-items-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"
+                className="focus-ring grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-line bg-white text-ink-2 hover:bg-soft"
               >
                 <Pencil className="size-4" />
               </button>
@@ -340,7 +340,7 @@ export function AdminBannerManager() {
                 type="button"
                 onClick={() => remove(banner)}
                 aria-label="Hapus banner"
-                className="grid size-10 shrink-0 place-items-center rounded-xl border border-slate-200 text-red-600 hover:bg-red-50"
+                className="focus-ring grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-danger-line bg-white text-danger-fg hover:bg-danger-bg"
               >
                 <Trash2 className="size-4" />
               </button>
@@ -379,7 +379,7 @@ function BannerImageField({
   const preset = bannerPresets[target];
   return (
     <div>
-      <label className="block text-sm font-bold text-slate-700">
+      <label className="block text-[15px] font-bold text-ink">
         Banner {preset.label} ({preset.width} × {preset.height})
         <input
           type="file"
@@ -388,19 +388,19 @@ function BannerImageField({
             onChoose(event.target.files?.[0]);
             event.target.value = "";
           }}
-          className="mt-2 block w-full text-sm text-slate-600 file:mr-3 file:min-h-11 file:rounded-xl file:border-0 file:bg-orange-600 file:px-4 file:font-bold file:text-white hover:file:bg-orange-700"
+          className="mt-2 block w-full text-meta text-ink-2 file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-pill file:border-0 file:bg-tint file:px-5 file:font-bold file:text-link hover:file:bg-focus"
         />
       </label>
-      <p className="mt-1 text-xs text-slate-500">JPG, PNG, atau WebP; maksimal 5 MB.</p>
-      {file && <p className="mt-1 text-xs font-semibold text-emerald-700">Siap diunggah: {file.name}</p>}
-      {warning && <p role="status" className="mt-2 rounded-lg bg-amber-50 p-2 text-xs font-semibold text-amber-800">{warning}</p>}
-      {error && <p role="alert" className="mt-2 rounded-lg bg-red-50 p-2 text-xs font-semibold text-red-700">{error}</p>}
+      <p className="mt-1.5 text-small text-muted">JPG, PNG, atau WebP; maksimal 5 MB.</p>
+      {file && <p className="mt-1 text-small font-semibold text-success-fg">Siap diunggah: {file.name}</p>}
+      {warning && <p role="status" className="mt-2 rounded-icon-sm bg-warn-bg p-3 text-small font-semibold text-warn-fg">{warning}</p>}
+      {error && <p role="alert" className="mt-2 rounded-icon-sm bg-danger-bg p-3 text-small font-semibold text-danger-fg">{error}</p>}
       {preview ? (
-        <div className="mt-3 overflow-hidden rounded-xl border border-orange-200 bg-white" style={{ aspectRatio: String(preset.aspect) }}>
+        <div className="mt-3 overflow-hidden rounded-input border border-line bg-white" style={{ aspectRatio: String(preset.aspect) }}>
           <Image unoptimized src={preview} alt={`Pratinjau banner ${preset.label}`} width={preset.width} height={preset.height} className="h-full w-full object-contain" />
         </div>
       ) : (
-        <div className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-dashed border-orange-300 bg-white text-sm text-slate-400" style={{ aspectRatio: String(preset.aspect) }}>
+        <div className="mt-3 flex items-center justify-center gap-2 rounded-input border-[1.5px] border-dashed border-field bg-soft-blue text-meta text-muted" style={{ aspectRatio: String(preset.aspect) }}>
           <ImageOff className="size-5" /> Belum ada foto
         </div>
       )}

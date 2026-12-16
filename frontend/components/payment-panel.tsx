@@ -93,25 +93,25 @@ export function PaymentPanel({
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5">
+    <section className="card p-6">
       <Script src={snapScriptUrl} data-client-key={clientKey} strategy="afterInteractive" onLoad={() => setScriptReady(true)} />
-      <h2 className="flex items-center gap-2 font-[var(--font-manrope)] text-lg font-extrabold">
-        <CreditCard className="size-5 text-orange-600" /> Pembayaran
+      <h2 className="flex items-center gap-2 text-card-title text-ink">
+        <CreditCard className="size-5 text-link" /> Pembayaran
       </h2>
       <div className="mt-4 flex items-center justify-between">
-        <span className="text-sm text-slate-500">Total tagihan</span>
-        <strong className="text-slate-950">{rupiah(amount)}</strong>
+        <span className="text-meta text-muted">Total tagihan</span>
+        <strong className="text-ink">{rupiah(amount)}</strong>
       </div>
       {payment && (
         <p
-          className={`mt-3 rounded-xl border p-3 text-sm font-semibold ${paid ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-amber-200 bg-amber-50 text-amber-800"}`}
+          className={`mt-3 rounded-input border p-3 text-meta font-semibold ${paid ? "border-success-bg bg-success-bg text-success-fg" : "border-warn-bg bg-warn-bg text-warn-fg"}`}
         >
           {paid && <ShieldCheck className="mr-1.5 inline size-4" />}
           {STATUS_LABEL[payment.status]} ({payment.method === "cash" ? "Tunai" : "Online"})
         </p>
       )}
       {error && (
-        <p role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">
+        <p role="alert" className="mt-3 rounded-input border border-danger-line bg-danger-bg p-3 text-meta font-semibold text-danger-fg">
           {error}
         </p>
       )}
@@ -123,11 +123,11 @@ export function PaymentPanel({
         </button>
       )}
       {perspective === "client" && cashPendingLock && (
-        <p className="mt-3 text-xs text-slate-500">Menunggu konfirmasi dari penyedia bahwa pembayaran tunai sudah diterima.</p>
+        <p className="mt-3 text-xs text-muted">Menunggu konfirmasi dari penyedia bahwa pembayaran tunai sudah diterima.</p>
       )}
 
       {perspective === "provider" && !payment && (
-        <p className="mt-3 text-xs text-slate-500">Menunggu klien melakukan pembayaran.</p>
+        <p className="mt-3 text-xs text-muted">Menunggu klien melakukan pembayaran.</p>
       )}
       {perspective === "provider" && cashPendingLock && (
         <button type="button" disabled={loading} onClick={confirmCash} className={`${primaryButton} mt-4 w-full`}>
@@ -135,7 +135,7 @@ export function PaymentPanel({
         </button>
       )}
       {perspective === "provider" && payment?.method === "online" && payment.status === "pending" && (
-        <p className="mt-3 text-xs text-slate-500">Menunggu klien menyelesaikan pembayaran online.</p>
+        <p className="mt-3 text-xs text-muted">Menunggu klien menyelesaikan pembayaran online.</p>
       )}
     </section>
   );

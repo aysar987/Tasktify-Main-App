@@ -6,7 +6,7 @@ export function Brand({ compact = false, showLogo = true }: { compact?: boolean;
     <Link
       href="/dashboard"
       aria-label="Tasktify — buka dashboard"
-      className="inline-flex min-h-11 items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-200"
+      className="focus-ring inline-flex min-h-11 items-center gap-3 rounded-nav"
     >
       {showLogo && (
         <Image
@@ -25,7 +25,7 @@ export function Brand({ compact = false, showLogo = true }: { compact?: boolean;
           width={690}
           height={173}
           priority
-          className="h-7 w-auto"
+          className="h-[34px] w-auto"
         />
       )}
     </Link>

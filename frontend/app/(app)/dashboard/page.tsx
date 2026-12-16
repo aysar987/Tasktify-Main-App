@@ -1,10 +1,12 @@
 "use client";
 
-import { ChevronDown, LogOut, Search } from "lucide-react";
+import { ChevronDown, LogOut, Search, ShieldAlert } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { MarketplaceListingCard } from "@/components/marketplace-listing-card";
+import { primaryButton, secondaryButton } from "@/components/ui";
+import { verificationHref } from "@/components/verification-gate";
 import { getBanners, getMarketplaceListings, getProfile } from "@/lib/api";
 import { getSupabase } from "@/lib/supabase";
 import type { Banner, MarketplaceListing, Profile } from "@/types";
@@ -103,8 +105,16 @@ export default function DashboardPage() {
     window.location.assign("/login");
   }
 
+  const unverified = profile && profile.verification?.status !== "verified";
+  const shortcuts = [
+    { href: "/create-task", image: "/images/AddTask.svg", alt: "Add Task", title: "Buat Task", text: "Minta bantuan orang lain" },
+    { href: "/penyedia", image: "/images/DoTask.svg", alt: "Do Task", title: "Ambil Task", text: "Kerjakan task, dapat penghasilan" },
+    { href: "/market", image: "/images/MarketPlace.svg", alt: "Marketplace", title: "Marketplace", text: "Pesan jasa siap pakai" },
+  ];
+  const recommended = listings.slice(0, 3);
+
   return (
-    <div>
+    <>
       <section
         ref={carouselRef}
         onPointerDown={(event) => {
@@ -202,130 +212,149 @@ export default function DashboardPage() {
               aria-expanded={menuOpen}
               aria-haspopup="menu"
               onClick={() => setMenuOpen((current) => !current)}
-              className="flex size-11 items-center justify-center rounded-full border-2 border-white bg-white/95 p-0.5 shadow-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50"
+              className="focus-ring flex size-11 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-white/95 p-0.5 shadow-search"
             >
               {profile?.avatarUrl ? (
                 <Image unoptimized src={profile.avatarUrl} alt="Foto profil" width={40} height={40} className="size-9 rounded-full object-cover" />
               ) : (
-                <span className="grid size-9 place-items-center rounded-full bg-slate-900 text-xs font-bold text-white">{initials}</span>
+                <span className="grid size-9 place-items-center rounded-full bg-ink text-xs font-bold text-white">{initials}</span>
               )}
             </button>
 
             {menuOpen && (
-              <div className="absolute right-0 top-full z-30 mt-2 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
-                <div className="border-b border-slate-200 px-3 py-2">
-                  <p className="text-xs font-semibold uppercase tracking-[.15em] text-slate-400">Akun</p>
-                  <p className="mt-1 truncate text-sm font-semibold text-slate-900">{profile?.fullName || profile?.username || "Pengguna"}</p>
+              <div className="absolute right-0 top-full z-30 mt-2 w-56 overflow-hidden rounded-help border border-line bg-surface shadow-card">
+                <div className="border-b border-divider px-4 py-3">
+                  <p className="truncate text-[15px] font-bold text-ink">{profile?.fullName || profile?.username || "Pengguna"}</p>
                 </div>
-                <div className="py-1.5">
-                  <Link href="/profile" onClick={() => setMenuOpen(false)} className="flex items-center justify-between px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"><span>Kelola akun</span><ChevronDown className="size-4 -rotate-90" /></Link>
-                  <Link href="/activity" onClick={() => setMenuOpen(false)} className="flex items-center justify-between px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"><span>Aktivitas</span><ChevronDown className="size-4 -rotate-90" /></Link>
-                  <button type="button" onClick={() => { setMenuOpen(false); void logout(); }} className="flex w-full items-center justify-between px-3 py-2 text-left text-sm font-medium text-red-600 transition-colors hover:bg-red-50 active:scale-100"><span>Keluar</span><LogOut className="size-4" /></button>
+                <div className="p-1.5">
+                  <Link href="/profile" onClick={() => setMenuOpen(false)} className="focus-ring flex min-h-11 items-center justify-between rounded-nav px-3 text-[15px] font-semibold text-ink-2 hover:bg-canvas"><span>Kelola akun</span><ChevronDown className="size-4 -rotate-90" /></Link>
+                  <Link href="/activity" onClick={() => setMenuOpen(false)} className="focus-ring flex min-h-11 items-center justify-between rounded-nav px-3 text-[15px] font-semibold text-ink-2 hover:bg-canvas"><span>Aktivitas</span><ChevronDown className="size-4 -rotate-90" /></Link>
+                  <button type="button" onClick={() => { setMenuOpen(false); void logout(); }} className="focus-ring flex min-h-11 w-full items-center justify-between rounded-nav px-3 text-left text-[15px] font-semibold text-danger-fg hover:bg-danger-bg active:scale-100"><span>Keluar</span><LogOut className="size-4" /></button>
                 </div>
               </div>
             )}
           </div>
         </div>
         {slides.length > 1 && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-4 flex items-center justify-center gap-2">
+          <div className="pointer-events-none absolute bottom-4 left-5 flex items-center gap-2 sm:bottom-8 sm:left-12">
             {slides.map((slide, index) => (
               <button
                 key={slide.banner.id}
                 type="button"
                 aria-label={`Pilih banner ${index + 1}`}
+                aria-current={activeSlide === index ? "true" : undefined}
                 onClick={() => {
                   if (didDrag.current) return;
                   setTransitionEnabled(true);
                   setActiveSlide(index);
                   setTrackIndex(index + 1);
                 }}
-                className={`pointer-events-auto h-2.5 rounded-full shadow transition-all duration-300 ${activeSlide === index ? "w-10 bg-white" : "w-2.5 bg-white/60 hover:bg-white/85"}`}
+                className={`focus-ring pointer-events-auto h-2 cursor-pointer rounded-pill shadow-[0_1px_4px_rgb(6_24_48/0.45)] transition-all duration-300 ${activeSlide === index ? "w-7 bg-white" : "w-2 bg-white/55 hover:bg-white/80"}`}
               />
             ))}
           </div>
         )}
       </section>
 
-      <div className="relative z-10 -mx-4 -mb-7 bg-orange-600 pb-10 pt-6 sm:-mx-6 lg:-mx-10 lg:-mb-10">
-        <div className="px-4 sm:px-6 lg:px-10">
-          <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-lg">
-            {loading ? (
-              <>
-                <span className="size-14 shrink-0 animate-pulse rounded-full bg-slate-200" />
-                <div className="min-w-0 flex-1">
-                  <div className="h-5 w-40 max-w-full animate-pulse rounded-full bg-slate-200" />
-                </div>
-              </>
+      {/* Content below the edge-to-edge banner keeps the page width and padding. */}
+      <div className="px-4 pt-2 sm:px-6 sm:pt-3 lg:px-10">
+      <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-8">
+      <section aria-label="Akun" className="flex flex-wrap items-center gap-3.5 rounded-greet bg-surface px-4 py-2.5 sm:px-5 sm:py-3">
+        {loading ? (
+          <>
+            <span className="size-14 shrink-0 animate-pulse rounded-full bg-soft" />
+            <span className="flex flex-col gap-1.5">
+              <span className="h-3.5 w-12 animate-pulse rounded-pill bg-soft" />
+              <span className="h-5 w-48 max-w-full animate-pulse rounded-pill bg-soft" />
+            </span>
+          </>
+        ) : (
+          <>
+            {profile?.avatarUrl ? (
+              <Image unoptimized src={profile.avatarUrl} alt="" width={56} height={56} className="size-14 shrink-0 rounded-full object-cover" />
             ) : (
-              <>
-                {profile?.avatarUrl ? (
-                  <Image unoptimized src={profile.avatarUrl} alt="" width={56} height={56} className="size-14 shrink-0 rounded-full object-cover" />
-                ) : (
-                  <span className="grid size-14 shrink-0 place-items-center rounded-full bg-slate-900 text-lg font-bold text-white">
-                    {initials}
-                  </span>
-                )}
-                <div className="min-w-0">
-                  <h1 className="truncate font-[var(--font-manrope)] text-xl font-bold text-slate-950 sm:text-xl">
-                    {profile?.fullName || profile?.username || "Pengguna"}.
-                  </h1>
+              <span className="grid size-14 shrink-0 place-items-center rounded-full bg-ink text-[20px] font-bold text-white">{initials}</span>
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="text-[12px] font-semibold text-muted">Halo,</p>
+              <h1 className="truncate text-[18px] font-extrabold leading-tight text-ink">
+                {profile?.fullName || profile?.username || "Pengguna"}
+              </h1>
+            </div>
+            {unverified && (
+              <div className="flex items-center gap-2.5 rounded-pill bg-warn-bg py-1.5 pl-3.5 pr-1.5 text-meta font-semibold text-warn-fg">
+                <ShieldAlert className="size-[18px] shrink-0" strokeWidth={2} />
+                <span>Akun belum terverifikasi</span>
+                <Link href={verificationHref("/dashboard")} className="focus-ring inline-flex h-8 items-center rounded-pill bg-white px-4 text-small font-bold text-warn-fg shadow-chip hover:bg-canvas">
+                  Verifikasi
+                </Link>
+              </div>
+            )}
+          </>
+        )}
+      </section>
+
+      {/* Phones: just the three icon tiles in a row. Larger screens: white cards with text. */}
+      <nav aria-label="Pintasan" className="-mt-4 grid grid-cols-3 gap-4 sm:gap-5">
+        {shortcuts.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-label={item.title}
+            className="focus-ring group flex items-center gap-4 justify-self-center rounded-icon-lg sm:justify-self-stretch sm:card sm:card-hover sm:rounded-card sm:px-5 sm:py-3.5"
+          >
+            <span className="grid size-[76px] shrink-0 place-items-center rounded-icon-lg bg-tint sm:size-[60px] sm:rounded-icon">
+              <Image src={item.image} alt={item.alt} width={120} height={120} className="size-14 transition-transform duration-200 group-hover:scale-105 sm:size-12" />
+            </span>
+            <span className="hidden min-w-0 sm:block">
+              <span className="block text-[17px] font-extrabold leading-tight text-ink">{item.title}</span>
+              <span className="mt-1 block text-meta text-muted">{item.text}</span>
+            </span>
+          </Link>
+        ))}
+      </nav>
+
+      <section className="flex flex-col gap-5">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="text-[24px] font-extrabold tracking-[-0.02em] text-white sm:text-h2">Rekomendasi Jasa</h2>
+          <Link href="/market" className={`${secondaryButton} min-h-10 px-5 text-meta`}>
+            Lihat semua
+          </Link>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+          {loading
+            ? Array.from({ length: 3 }).map((_, index) => (
+                <div key={index} className="card overflow-hidden">
+                  <div className="aspect-[16/10] animate-pulse bg-image-empty" />
+                  <div className="flex flex-col gap-2 px-5 pb-5 pt-[18px]">
+                    <div className="h-5 w-3/4 animate-pulse rounded-pill bg-soft" />
+                    <div className="h-4 w-1/2 animate-pulse rounded-pill bg-soft" />
+                    <div className="mt-2 flex items-center justify-between border-t border-divider pt-3">
+                      <div className="h-5 w-20 animate-pulse rounded-pill bg-soft" />
+                      <div className="h-4 w-16 animate-pulse rounded-pill bg-soft" />
+                    </div>
+                  </div>
                 </div>
+              ))
+            : (
+              <>
+                {recommended.map((listing) => (
+                  <MarketplaceListingCard key={listing.id} listing={listing} />
+                ))}
+                {recommended.length < 3 && (
+                  <div className="relative flex flex-col items-start overflow-hidden rounded-card bg-gradient-help p-7">
+                    <Image src="/images/logo-tasktify.svg" alt="" width={54} height={72} className="absolute right-6 top-6 h-[72px] w-auto" />
+                    <h3 className="mt-auto max-w-[70%] pt-16 text-[22px] font-extrabold leading-tight text-ink">Jelajahi lebih banyak jasa</h3>
+                    <p className="mt-2 text-meta text-ink-2">Lihat semua lapak di Market dan pilih yang paling cocok.</p>
+                    <Link href="/market" className={`${primaryButton} mt-5`}>Buka Market</Link>
+                  </div>
+                )}
               </>
             )}
-          </div>
-
-          <section className="mt-6">
-            <div className="grid grid-cols-3 gap-6">
-              <Link href="/create-task" className="group flex flex-col items-center rounded-2xl press focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40">
-                <div className="flex h-16 w-16 items-center justify-center transition-transform duration-200 ease-out group-hover:-translate-y-1 group-hover:scale-105">
-                  <Image src="/images/AddTask.svg" alt="Add Task" width={120} height={120} />
-                </div>
-                <span className="mt-2 text-sm font-semibold text-white">Buat Task</span>
-              </Link>
-
-              <Link href="/penyedia" className="group flex flex-col items-center rounded-2xl press focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40">
-                <div className="flex h-16 w-16 items-center justify-center transition-transform duration-200 ease-out group-hover:-translate-y-1 group-hover:scale-105">
-                  <Image src="/images/DoTask.svg" alt="Do Task" width={120} height={120} />
-                </div>
-                <span className="mt-2 text-sm font-semibold text-white">Ambil Task</span>
-              </Link>
-
-              <Link href="/market" className="group flex flex-col items-center rounded-2xl press focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40">
-                <div className="flex h-16 w-16 items-center justify-center transition-transform duration-200 ease-out group-hover:-translate-y-1 group-hover:scale-105">
-                  <Image src="/images/MarketPlace.svg" alt="Marketplace" width={120} height={120} />
-                </div>
-                <span className="mt-2 text-sm font-semibold text-white">Marketplace</span>
-              </Link>
-            </div>
-          </section>
-          <section className="mt-10">
-            <div className="mb-5 flex items-end justify-between gap-4">
-              <h2 className="font-[var(--font-manrope)] text-2xl font-extrabold text-white">
-                Rekomendasi Jasa
-              </h2>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {loading
-                ? Array.from({ length: 3 }).map((_, index) => (
-                    <div key={index} className="overflow-hidden rounded-[24px] border border-white/20 bg-white shadow-sm">
-                      <div className="h-[150px] animate-pulse bg-blue-100" />
-                      <div className="flex flex-col gap-2 p-3">
-                        <div className="h-5 w-3/4 animate-pulse rounded-full bg-slate-200" />
-                        <div className="h-4 w-1/2 animate-pulse rounded-full bg-slate-200" />
-                        <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2">
-                          <div className="h-4 w-16 animate-pulse rounded-full bg-slate-200" />
-                          <div className="h-4 w-12 animate-pulse rounded-full bg-slate-200" />
-                        </div>
-                      </div>
-                    </div>
-                  ))
-                : listings.slice(0, 3).map((listing) => (
-                    <MarketplaceListingCard key={listing.id} listing={listing} />
-                  ))}
-            </div>
-          </section>
         </div>
+      </section>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

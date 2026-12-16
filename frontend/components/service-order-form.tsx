@@ -10,8 +10,8 @@ import { nowForPicker, validateSchedule } from "@/lib/forms/task";
 import { rupiah, serviceUnitLabels } from "@/lib/format";
 import { midtransClientKey, midtransSnapScriptUrl } from "@/lib/midtrans";
 import type { MarketplaceListing, MarketplaceListingService, PaymentMethod } from "@/types";
-import { PaymentOptions, StepField } from "./request-task-form";
-import { RequiredNote, inputClass, primaryButton, secondaryButton } from "./ui";
+import { PaymentOptions, StepField, StepProgress, wizardCard } from "./request-task-form";
+import { RequiredNote, inputClass, neutralButton, primaryButton, secondaryButton } from "./ui";
 
 // Must match the backend's minimum task budget (createTaskInput.Budget).
 const MINIMUM_ORDER = 15000;
@@ -59,16 +59,16 @@ export function ServiceOrderForm({ listingId, serviceIndex }: { listingId: strin
 
   if (loadError) {
     return (
-      <div className="mx-auto max-w-3xl rounded-[24px] bg-white p-6 shadow-2xl shadow-slate-950/20">
-        <p role="alert" className="font-semibold text-red-700">{loadError}</p>
-        <Link href={`/market/${encodeURIComponent(listingId)}`} className={`${secondaryButton} mt-5 rounded-full`}>
+      <div className={wizardCard}>
+        <p role="alert" className="font-semibold text-danger-fg">{loadError}</p>
+        <Link href={`/market/${encodeURIComponent(listingId)}`} className={`${secondaryButton} w-fit`}>
           Kembali ke lapak
         </Link>
       </div>
     );
   }
   if (!listing || !service) {
-    return <p className="py-16 text-center font-semibold text-white">Memuat pesanan...</p>;
+    return <p className="py-16 text-center font-semibold text-muted">Memuat pesanan...</p>;
   }
 
   const unitLabel = serviceUnitLabels[service.unit] ?? service.unit;
@@ -148,33 +148,20 @@ export function ServiceOrderForm({ listingId, serviceIndex }: { listingId: strin
   const last = step === STEPS.length - 1;
 
   return (
-    <form onSubmit={submit} className="pb-20">
+    <form onSubmit={submit} className="flex flex-col gap-7">
       <Script src={midtransSnapScriptUrl} data-client-key={midtransClientKey} strategy="afterInteractive" />
-      <div className="mx-auto max-w-3xl">
-        <div className="mb-5 flex items-center justify-between text-sm font-bold text-blue-50">
-          <span>
-            Langkah {step + 1} dari {STEPS.length} · {STEPS[step]}
-          </span>
-          <div className="flex gap-2">
-            {STEPS.map((label, index) => (
-              <span
-                key={label}
-                className={`size-2.5 rounded-full transition-all duration-300 ${index === step ? "scale-125 bg-white" : index < step ? "bg-sky-200" : "bg-white/35"}`}
-              />
-            ))}
-          </div>
-        </div>
-
-        <div className="overflow-hidden rounded-[24px] border border-white/70 bg-white p-5 shadow-2xl shadow-slate-950/20 md:p-8">
-          <RequiredNote className="mb-4" />
-          <div className="mb-6 flex items-start justify-between gap-3 rounded-2xl bg-blue-50 p-4">
+      <StepProgress step={step + 1} names={STEPS} />
+      <div>
+        <div className={`${wizardCard} overflow-hidden`}>
+          <RequiredNote />
+          <div className="flex items-start justify-between gap-3 rounded-help bg-tint p-5">
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-blue-800">{listing.name}</p>
-              <p className="truncate font-bold text-slate-950">{service.name}</p>
+              <p className="text-small font-semibold text-link">{listing.name}</p>
+              <p className="truncate text-[17px] font-extrabold text-ink">{service.name}</p>
             </div>
-            <p className="shrink-0 text-right text-sm font-bold text-slate-950">
+            <p className="shrink-0 text-right text-[17px] font-extrabold text-ink">
               {rupiah(service.price)}
-              <span className="block text-xs font-normal text-slate-500">{unitLabel}</span>
+              <span className="block text-small font-normal text-muted">{unitLabel}</span>
             </p>
           </div>
 
@@ -222,16 +209,16 @@ export function ServiceOrderForm({ listingId, serviceIndex }: { listingId: strin
 
             {step === 2 && (
               <section aria-labelledby="order-summary-title">
-                <h2 id="order-summary-title" className="mb-4 font-[var(--font-manrope)] text-2xl font-extrabold text-slate-950">
+                <h2 id="order-summary-title" className="mb-5 text-[26px] font-extrabold tracking-[-0.02em] text-ink">
                   Ringkasan pesanan
                 </h2>
-                <dl className="divide-y divide-slate-100 rounded-2xl border border-slate-200 text-sm">
+                <dl className="divide-y divide-divider overflow-hidden rounded-help border border-line text-[15px]">
                   <SummaryRow label="Jasa" value={service.name} />
                   <SummaryRow label="Lapak" value={listing.name} />
                   <SummaryRow label="Harga" value={`${rupiah(service.price)} ${unitLabel}`} />
                   {quantityAdjustable && (
-                    <div className="flex items-center justify-between gap-3 px-4 py-3">
-                      <dt className="text-slate-500">Jumlah</dt>
+                    <div className="flex items-center justify-between gap-3 px-5 py-3">
+                      <dt className="text-muted">Jumlah</dt>
                       <dd className="flex items-center gap-3">
                         <button
                           type="button"
@@ -241,11 +228,11 @@ export function ServiceOrderForm({ listingId, serviceIndex }: { listingId: strin
                             setQuantity((current) => Math.max(1, current - 1));
                             setError("");
                           }}
-                          className="grid size-9 cursor-pointer place-items-center rounded-full border border-slate-300 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="focus-ring grid size-10 cursor-pointer place-items-center rounded-full border-[1.5px] border-field text-ink hover:border-accent hover:text-link disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           <Minus className="size-4" />
                         </button>
-                        <span className="min-w-6 text-center font-bold text-slate-950" aria-live="polite">{quantity}</span>
+                        <span className="min-w-6 text-center font-bold text-ink" aria-live="polite">{quantity}</span>
                         <button
                           type="button"
                           aria-label="Tambah jumlah"
@@ -254,7 +241,7 @@ export function ServiceOrderForm({ listingId, serviceIndex }: { listingId: strin
                             setQuantity((current) => Math.min(99, current + 1));
                             setError("");
                           }}
-                          className="grid size-9 cursor-pointer place-items-center rounded-full border border-slate-300 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="focus-ring grid size-10 cursor-pointer place-items-center rounded-full border-[1.5px] border-field text-ink hover:border-accent hover:text-link disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           <Plus className="size-4" />
                         </button>
@@ -265,18 +252,18 @@ export function ServiceOrderForm({ listingId, serviceIndex }: { listingId: strin
                   <SummaryRow label="Jadwal" value={schedule ? formatSchedule(schedule) : "-"} />
                   {note.trim() && <SummaryRow label="Catatan" value={note.trim()} />}
                   <SummaryRow label="Pembayaran" value={method === "online" ? "Bayar online" : "Bayar tunai saat bertemu"} />
-                  <div className="flex items-center justify-between gap-3 bg-slate-50 px-4 py-4">
-                    <dt className="font-bold text-slate-950">Total</dt>
-                    <dd className="text-lg font-extrabold text-slate-950">{rupiah(total)}</dd>
+                  <div className="flex items-center justify-between gap-3 bg-canvas px-5 py-4">
+                    <dt className="font-bold text-ink">Total</dt>
+                    <dd className="text-[20px] font-extrabold text-ink">{rupiah(total)}</dd>
                   </div>
                 </dl>
                 {total < MINIMUM_ORDER && (
-                  <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-800">
+                  <p className="mt-4 rounded-input bg-warn-bg p-4 text-[15px] font-semibold text-warn-fg">
                     Total pesanan minimal {rupiah(MINIMUM_ORDER)}.
                     {quantityAdjustable ? " Tambah jumlah pesanan untuk melanjutkan." : " Hubungi penjual lewat chat untuk pesanan ini."}
                   </p>
                 )}
-                <p className="mt-3 text-xs leading-5 text-slate-500">
+                <p className="mt-3 text-small text-muted">
                   {method === "online"
                     ? "Setelah dikirim, Anda akan diarahkan ke halaman pembayaran. Dana ditahan platform dan dicairkan saat jasa selesai."
                     : "Pesanan dikirim ke penjual untuk dikonfirmasi. Pembayaran dilakukan tunai saat bertemu."}
@@ -285,11 +272,11 @@ export function ServiceOrderForm({ listingId, serviceIndex }: { listingId: strin
             )}
           </div>
 
-          {error && <p role="alert" className="mt-4 text-sm font-semibold text-red-700">{error}</p>}
+          {error && <p role="alert" className="text-small font-semibold text-required">{error}</p>}
 
-          <div className="mt-8 flex items-center justify-between gap-3 border-t border-slate-200 pt-5">
+          <div className="flex items-center justify-between gap-3 border-t border-divider pt-6">
             {step > 0 ? (
-              <button type="button" onClick={() => go(step - 1)} className={`${secondaryButton} rounded-full`}>
+              <button type="button" onClick={() => go(step - 1)} className={`${neutralButton} min-h-[52px] px-6`}>
                 Kembali
               </button>
             ) : (
@@ -303,7 +290,7 @@ export function ServiceOrderForm({ listingId, serviceIndex }: { listingId: strin
                 key="submit"
                 type="submit"
                 disabled={loading || Boolean(validate(2))}
-                className={`${primaryButton} rounded-full disabled:bg-slate-300 disabled:text-slate-500 sm:min-w-36`}
+                className={`${primaryButton} min-h-[52px] px-10 text-base`}
               >
                 {loading && <LoaderCircle className="size-5 animate-spin" />}
                 Kirim pesanan
@@ -314,7 +301,7 @@ export function ServiceOrderForm({ listingId, serviceIndex }: { listingId: strin
                 type="button"
                 onClick={() => go(step + 1)}
                 disabled={Boolean(validate(step))}
-                className={`${primaryButton} rounded-full disabled:bg-slate-300 disabled:text-slate-500 sm:min-w-36`}
+                className={`${primaryButton} min-h-[52px] px-10 text-base`}
               >
                 Lanjut
               </button>
@@ -328,9 +315,9 @@ export function ServiceOrderForm({ listingId, serviceIndex }: { listingId: strin
 
 function SummaryRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-start justify-between gap-4 px-4 py-3">
-      <dt className="shrink-0 text-slate-500">{label}</dt>
-      <dd className="min-w-0 break-words text-right font-semibold text-slate-950">{value}</dd>
+    <div className="flex items-start justify-between gap-4 px-5 py-3.5">
+      <dt className="shrink-0 text-muted">{label}</dt>
+      <dd className="min-w-0 break-words text-right font-semibold text-ink">{value}</dd>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { AdminBannerManager } from "@/components/admin-banner-manager";
 import { AdminListingCard } from "@/components/admin-listing-card";
 import { AdminProviderCard } from "@/components/admin-provider-card";
-import { PageHeader } from "@/components/ui";
+import { PageHeader, chipActiveClass, chipClass } from "@/components/ui";
 import { getAdminMarketplaceListings, getAdminProviders, getProfile } from "@/lib/api";
 import type { MarketplaceListing, Profile, Provider, ProviderVerificationStatus } from "@/types";
 
@@ -78,35 +78,28 @@ export default function AdminPage() {
 
   if (profile && profile.role !== "admin")
     return (
-      <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
-        <ShieldAlert className="mx-auto size-9 text-red-600" />
-        <h2 className="mt-4 font-[var(--font-manrope)] text-xl font-extrabold">Akses ditolak</h2>
-        <p className="mt-2 text-slate-600">Halaman ini khusus untuk admin.</p>
+      <div className="card flex flex-col items-center p-8 text-center">
+        <span className="grid size-[60px] place-items-center rounded-icon bg-danger-bg">
+          <ShieldAlert className="size-7 text-danger-fg" />
+        </span>
+        <h2 className="mt-5 text-card-title font-extrabold text-ink">Akses ditolak</h2>
+        <p className="mt-2 text-body text-ink-2">Halaman ini khusus untuk admin.</p>
       </div>
-
-      
     );
 
   return (
     <>
       <PageHeader
-        eyebrow="Admin"
         title={section === "providers" ? "Verifikasi akun" : section === "listings" ? "Lapak" : "Banner dashboard"}
-        description={
-          section === "providers"
-            ? "Tinjau KTP pengguna. Akun yang terverifikasi bisa menerima task dan membuka lapak."
-            : section === "listings"
-              ? "Verifikasi lapak sebelum tampil di marketplace, atau hapus lapak yang tidak sesuai."
-              : "Atur banner promosi yang tampil di dashboard pengguna tanpa perlu mengubah kode."
-        }
       />
-      <div className="mb-6 flex gap-2 overflow-x-auto pb-1">
+      <div className="flex flex-wrap gap-2 self-start rounded-help border border-line bg-white p-1.5">
         {sections.map((item) => (
           <button
             key={item.value}
             type="button"
+            aria-pressed={section === item.value}
             onClick={() => setSection(item.value)}
-            className={`min-h-10 shrink-0 cursor-pointer rounded-full border px-4 text-sm font-bold transition ${section === item.value ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-600 hover:border-slate-400"}`}
+            className={`focus-ring inline-flex h-10 shrink-0 cursor-pointer items-center rounded-nav px-3.5 text-meta transition ${section === item.value ? "bg-ink font-bold text-white" : "font-semibold text-ink-2 hover:bg-canvas hover:text-ink"}`}
           >
             {item.label}
           </button>
@@ -116,31 +109,32 @@ export default function AdminPage() {
         <AdminBannerManager />
       ) : section === "listings" ? (
         <>
-          <div className="mb-6 flex gap-2 overflow-x-auto pb-1">
+          <div className="flex flex-wrap gap-2">
             {tabs.map((item) => (
               <button
                 key={item.value}
                 type="button"
+                aria-pressed={listingTab === item.value}
                 onClick={() => setListingTab(item.value)}
-                className={`min-h-10 shrink-0 cursor-pointer rounded-full border px-4 text-sm font-bold transition ${listingTab === item.value ? "border-orange-600 bg-orange-600 text-white" : "border-slate-300 bg-white text-slate-600 hover:border-orange-400"}`}
+                className={listingTab === item.value ? chipActiveClass : chipClass}
               >
                 {item.label}
               </button>
             ))}
           </div>
           {error && (
-            <p role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">
+            <p role="alert" className="rounded-input border border-danger-line bg-danger-bg p-4 text-meta font-semibold text-danger-fg">
               {error}
             </p>
           )}
           {loading ? (
-            <p className="py-16 text-center text-slate-500">Memuat...</p>
+            <p className="py-16 text-center text-muted">Memuat...</p>
           ) : listings.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center text-slate-500">
+            <div className="card px-6 py-16 text-center text-body text-muted">
               Tidak ada lapak di kategori ini.
             </div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {listings.map((listing) => (
                 <AdminListingCard
                   key={listing.id}
@@ -154,31 +148,32 @@ export default function AdminPage() {
         </>
       ) : (
         <>
-          <div className="mb-6 flex gap-2 overflow-x-auto pb-1">
+          <div className="flex flex-wrap gap-2">
             {tabs.map((item) => (
               <button
                 key={item.value}
                 type="button"
+                aria-pressed={tab === item.value}
                 onClick={() => setTab(item.value)}
-                className={`min-h-10 shrink-0 cursor-pointer rounded-full border px-4 text-sm font-bold transition ${tab === item.value ? "border-orange-600 bg-orange-600 text-white" : "border-slate-300 bg-white text-slate-600 hover:border-orange-400"}`}
+                className={tab === item.value ? chipActiveClass : chipClass}
               >
                 {item.label}
               </button>
             ))}
           </div>
           {error && (
-            <p role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">
+            <p role="alert" className="rounded-input border border-danger-line bg-danger-bg p-4 text-meta font-semibold text-danger-fg">
               {error}
             </p>
           )}
           {loading ? (
-            <p className="py-16 text-center text-slate-500">Memuat...</p>
+            <p className="py-16 text-center text-muted">Memuat...</p>
           ) : providers.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center text-slate-500">
+            <div className="card px-6 py-16 text-center text-body text-muted">
               Tidak ada pengajuan Verifikasi akun di kategori ini.
             </div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {providers.map((provider) => (
                 <AdminProviderCard
                   key={provider.id}

@@ -1,14 +1,15 @@
 "use client";
 
-import { Briefcase, Search } from "lucide-react";
+import { Briefcase } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { getActiveMarketplaceTask, getOpenTasks, getProfile } from "@/lib/api";
 import type { AccountVerification, Task } from "@/types";
 import { TaskMarketCard } from "./task-market-card";
+import { PageSection, SearchHero } from "./ui";
 import { VerificationGate } from "./verification-gate";
 
-export function TaskMarketBrowser({ initialQuery = "" }: { initialQuery?: string }) {
+export function TaskMarketBrowser({ title, initialQuery = "" }: { title: string; initialQuery?: string }) {
   const [query, setQuery] = useState(initialQuery);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [activeTask, setActiveTask] = useState<Task>();
@@ -51,52 +52,75 @@ export function TaskMarketBrowser({ initialQuery = "" }: { initialQuery?: string
     });
   }, [tasks, query]);
 
-  if (loading) return <p className="py-16 text-center text-slate-500">Memuat marketplace...</p>;
+  const hero = (
+    <SearchHero title={title} label="Cari task" value={query} placeholder="Cari nama task, catatan, atau area..." onChange={setQuery} />
+  );
+  const body = (content: React.ReactNode) => (
+    <PageSection className="pb-10 pt-7 lg:pb-[72px]" innerClassName="flex flex-col gap-6">
+      {content}
+    </PageSection>
+  );
+
+  if (loading)
+    return (
+      <>
+        {hero}
+        {body(<p className="py-16 text-center text-muted">Memuat marketplace...</p>)}
+      </>
+    );
 
   // Taking tasks needs "Verifikasi akun"; after approval the user comes back here.
-  if (verification && verification.status !== "verified") return <VerificationGate verification={verification} returnTo="/penyedia" />;
+  if (verification && verification.status !== "verified")
+    return (
+      <>
+        {hero}
+        {body(<VerificationGate verification={verification} returnTo="/penyedia" />)}
+      </>
+    );
 
   return (
     <>
-      <label className="relative mb-5 block">
-        <span className="sr-only">Cari task</span>
-        <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" />
-        <input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Cari nama task, catatan, atau area..."
-          className="min-h-12 w-full rounded-2xl border-0 bg-slate-100 pl-12 pr-4 text-base outline-none placeholder:text-slate-400 focus:ring-4 focus:ring-orange-100"
-        />
-      </label>
+      {hero}
+      {body(
+        <>
+          {activeTask && (
+            <div className="rounded-card border border-line bg-tint p-5 text-[15px] font-semibold text-ink">
+              Anda masih mengerjakan task{" "}
+              <Link href={`/tasks/${activeTask.id}`} className="focus-ring rounded font-bold text-link underline underline-offset-2 hover:text-link-hover">
+                {activeTask.title}
+              </Link>
+              . Selesaikan atau batalkan task itu dulu untuk bisa mengambil task lain dari sini.
+            </div>
+          )}
 
-      <div className="mb-5 flex items-center justify-between">
-        <p className="font-bold text-slate-700">{`${filtered.length} task tersedia`}</p>
-      </div>
+          <p className="text-meta text-muted" aria-live="polite">
+            <strong className="font-bold text-ink">{filtered.length}</strong> task tersedia
+          </p>
 
-      {error && (
-        <p role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">
-          {error}
-        </p>
-      )}
+          {error && (
+            <p role="alert" className="rounded-input border border-danger-line bg-danger-bg p-4 text-meta font-semibold text-danger-fg">
+              {error}
+            </p>
+          )}
 
-      {activeTask && (
-        <p className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-800">
-          Anda masih mengerjakan task <Link href={`/tasks/${activeTask.id}`} className="underline">{activeTask.title}</Link>. Selesaikan atau batalkan task itu dulu untuk bisa mengambil task lain dari sini.
-        </p>
-      )}
+          {filtered.length > 0 && (
+            <div className="flex flex-col gap-4">
+              {filtered.map((task) => (
+                <TaskMarketCard key={task.id} task={task} />
+              ))}
+            </div>
+          )}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {filtered.map((task) => (
-          <TaskMarketCard key={task.id} task={task} />
-        ))}
-      </div>
-
-      {!error && filtered.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-          <Briefcase className="mx-auto size-9 text-slate-400" />
-          <h2 className="mt-4 font-[var(--font-manrope)] text-xl font-extrabold">Belum ada task yang cocok</h2>
-          <p className="mt-2 text-slate-500">Ubah kata pencarian atau cek lagi nanti.</p>
-        </div>
+          {!error && filtered.length === 0 && (
+            <div className="card px-6 py-16 text-center">
+              <span className="icon-box mx-auto">
+                <Briefcase className="size-7" strokeWidth={2} />
+              </span>
+              <h2 className="mt-5 text-[22px] font-extrabold text-ink">Belum ada task yang cocok</h2>
+              <p className="mt-2 text-ink-2">Ubah kata pencarian atau cek lagi nanti.</p>
+            </div>
+          )}
+        </>,
       )}
     </>
   );

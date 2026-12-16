@@ -49,26 +49,26 @@ export default function TermsAcceptPage() {
   }
 
   return (
-    <div className="space-y-5 text-slate-950">
+    <div className="space-y-5 text-ink">
       <div className="text-center">
-        <h1 tabIndex={-1} className="text-3xl font-bold tracking-tight">Syarat & Ketentuan diperbarui</h1>
-        <p className="mt-2 text-sm leading-6 text-slate-600">
+        <h1 tabIndex={-1} className="text-h2 font-extrabold tracking-tight">Syarat & Ketentuan diperbarui</h1>
+        <p className="mt-2 text-[15px] leading-6 text-ink-2">
           Kami memperbarui Syarat & Ketentuan dan Kebijakan Privasi. Baca dan setujui versi terbaru untuk melanjutkan menggunakan Tasktify.
         </p>
       </div>
       <LegalConsent consent={consent} />
-      {error && <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">{error}</p>}
+      {error && <p role="alert" className="rounded-input border border-danger-line bg-danger-bg p-3 text-meta font-semibold text-danger-fg">{error}</p>}
       <button
         type="button"
         onClick={accept}
         disabled={loading}
         aria-disabled={!consent.accepted}
-        className={`inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#4294F7] px-5 font-bold text-white transition hover:bg-[#2879D8] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#4294F7]/35 disabled:cursor-not-allowed disabled:opacity-50 ${consent.accepted ? "" : "opacity-50"}`}
+        className={`btn btn-primary min-h-[52px] w-full disabled:cursor-not-allowed ${consent.accepted ? "" : "opacity-50"}`}
       >
         {loading && <LoaderCircle className="size-5 animate-spin" />}
         Setuju dan lanjutkan
       </button>
-      <button type="button" onClick={logout} className="w-full text-center text-sm font-semibold text-[#2879D8] hover:underline">
+      <button type="button" onClick={logout} className="focus-ring w-full cursor-pointer rounded text-center text-meta font-semibold text-link hover:underline">
         Keluar
       </button>
     </div>

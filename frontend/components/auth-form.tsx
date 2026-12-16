@@ -10,11 +10,10 @@ import { TERMS_VERSION, rememberTermsOnDevice } from "@/lib/legal";
 import { getSiteUrl } from "@/lib/site-url";
 import { getSupabase } from "@/lib/supabase";
 import { LegalConsent, useLegalConsent } from "./legal-consent";
-import { FieldLabelText, RequiredNote } from "./ui";
+import { FieldLabelText, RequiredNote, authInputClass } from "./ui";
 import { UsernameField, type UsernameStatus } from "./username-field";
 
-const authInputClass = "mt-2 min-h-12 w-full rounded-full border-0 bg-[#E5F0FF] px-5 text-base text-slate-950 outline-none transition placeholder:text-slate-600 focus:ring-4 focus:ring-[#4294F7]/35";
-const authPrimaryButton = "inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#4294F7] px-5 font-bold text-white transition hover:bg-[#2879D8] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#4294F7]/35 disabled:cursor-not-allowed disabled:opacity-50";
+const authPrimaryButton = "btn btn-primary min-h-[52px]";
 // Sign-in buttons look disabled until the terms are ticked, but stay clickable
 // so a tap can explain what's missing next to the checkbox.
 const notYetAllowed = "opacity-50";
@@ -146,29 +145,28 @@ export function AuthForm({ mode }: { mode: "login" | "register" | "reset" | "upd
       onClick={signInWithGoogle}
       disabled={googleLoading || loading}
       aria-disabled={!consent.accepted}
-      className={`flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-[#B8D9FA] bg-white px-4 font-semibold text-[#2879D8] transition hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#4294F7]/25 disabled:cursor-not-allowed disabled:opacity-50 ${consentPending}`}
+      className={`btn btn-neutral min-h-[52px] w-full gap-3 disabled:cursor-not-allowed disabled:opacity-50 ${consentPending}`}
     >
       {googleLoading ? <LoaderCircle className="size-5 animate-spin" /> : <GoogleIcon />}
       Lanjutkan dengan Google
     </button>
   );
   const divider = (
-    <div className="flex items-center gap-3 text-xs font-semibold text-slate-400">
-      <span className="h-px flex-1 bg-slate-200" />
+    <div className="flex items-center gap-3 text-small font-semibold text-muted">
+      <span className="h-px flex-1 bg-line" />
       atau
-      <span className="h-px flex-1 bg-slate-200" />
+      <span className="h-px flex-1 bg-line" />
     </div>
   );
 
   if (mode === "login") {
     return (
-      <form onSubmit={submit} className="space-y-5 text-slate-950">
+      <form onSubmit={submit} className="space-y-5 text-ink">
         <div className="text-center">
-          <h1 tabIndex={-1} className="text-4xl font-bold tracking-tight">Selamat Datang</h1>
-          <p className="mt-2 text-sm text-slate-600">silahkan login untuk masuk ke Tasktify</p>
+          <h1 tabIndex={-1} className="text-h2 font-extrabold tracking-tight">Selamat Datang</h1>
         </div>
 
-        <label className="block text-sm font-semibold">
+        <label className="block text-[15px] font-bold text-ink">
           Alamat Email
           <input
             name="email"
@@ -180,7 +178,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" | "reset" | "upd
           />
         </label>
 
-        <label className="block text-sm font-semibold">
+        <label className="block text-[15px] font-bold text-ink">
           Kata Sandi
           <input
             name="password"
@@ -191,7 +189,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" | "reset" | "upd
             placeholder="Masukkan kata sandi"
             className={authInputClass}
           />
-          <Link href="/reset-password" className="mt-2 inline-flex text-sm font-semibold text-[#2879D8] hover:underline">
+          <Link href="/reset-password" className="focus-ring mt-2 inline-flex rounded text-meta font-semibold text-link hover:underline">
             Lupa Sandi ?
           </Link>
         </label>
@@ -208,34 +206,34 @@ export function AuthForm({ mode }: { mode: "login" | "register" | "reset" | "upd
           Masuk
         </button>
 
-        {error && <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">{error}</p>}
-        {message && <p role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-700">{message}</p>}
+        {error && <p role="alert" className="rounded-input border border-danger-line bg-danger-bg p-3 text-meta font-semibold text-danger-fg">{error}</p>}
+        {message && <p role="status" className="rounded-input bg-success-bg p-3 text-meta font-semibold text-success-fg">{message}</p>}
 
         {divider}
         {googleButton}
 
-        <p className="text-center text-sm font-semibold text-slate-600">
+        <p className="text-center text-meta font-semibold text-ink-2">
           Belum punya akun?{" "}
-          <Link href="/register" className="text-[#2879D8] hover:underline">Daftar</Link>
+          <Link href="/register" className="text-link hover:underline">Daftar</Link>
         </p>
       </form>
     );
   }
 
   return (
-    <form onSubmit={submit} className={`${mode === "register" ? "space-y-3" : "space-y-5"} text-slate-950`}>
+    <form onSubmit={submit} className={`${mode === "register" ? "space-y-3" : "space-y-5"} text-ink`}>
       <div className="text-center">
-        <h1 tabIndex={-1} className="text-4xl font-bold tracking-tight">{title}</h1>
+        <h1 tabIndex={-1} className="text-h2 font-extrabold tracking-tight">{title}</h1>
         {mode === "register" && <RequiredNote className="mt-2" />}
       </div>
 
       {mode === "register" && (
         <>
-          <label className="block text-sm font-semibold">
+          <label className="block text-[15px] font-bold text-ink">
             <FieldLabelText label="Nama lengkap" required />
             <input name="fullName" required autoComplete="name" placeholder="Contoh: Boy Steven" value={fullName} onChange={(event) => setFullName(event.target.value)} className={authInputClass} />
           </label>
-          <label className="block text-sm font-semibold">
+          <label className="block text-[15px] font-bold text-ink">
             <FieldLabelText label="Username" required />
             <UsernameField
               value={username}
@@ -245,20 +243,20 @@ export function AuthForm({ mode }: { mode: "login" | "register" | "reset" | "upd
               inputClassName={authInputClass}
             />
           </label>
-          <label className="block text-sm font-semibold">
+          <label className="block text-[15px] font-bold text-ink">
             <FieldLabelText label="Nomor telepon" optional />
             <input name="phone" type="tel" autoComplete="tel" placeholder="Contoh: +62 812 3456 7890" className={authInputClass} />
           </label>
         </>
       )}
       {mode !== "update" && (
-        <label className="block text-sm font-semibold">
+        <label className="block text-[15px] font-bold text-ink">
           <FieldLabelText label="Email" required={mode === "register"} />
           <input name="email" type="email" required autoComplete="email" placeholder="nama@email.com" className={authInputClass} />
         </label>
       )}
       {mode !== "reset" && (
-        <label className="block text-sm font-semibold">
+        <label className="block text-[15px] font-bold text-ink">
           <FieldLabelText label={mode === "update" ? "Password baru" : "Password"} required={mode === "register"} />
           <input
             name="password"
@@ -274,8 +272,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" | "reset" | "upd
 
       {mode === "register" && <LegalConsent consent={consent} />}
 
-      {error && <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">{error}</p>}
-      {message && <p role="status" className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-700">{message}</p>}
+      {error && <p role="alert" className="rounded-input border border-danger-line bg-danger-bg p-3 text-meta font-semibold text-danger-fg">{error}</p>}
+      {message && <p role="status" className="rounded-input bg-success-bg p-3 text-meta font-semibold text-success-fg">{message}</p>}
 
       <button
         disabled={loading}
@@ -293,7 +291,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" | "reset" | "upd
         </>
       )}
 
-      <p className="text-center text-sm font-semibold text-[#2879D8]">
+      <p className="text-center text-meta font-semibold text-link">
         <Link href="/login" className="hover:underline">Kembali ke login</Link>
       </p>
     </form>

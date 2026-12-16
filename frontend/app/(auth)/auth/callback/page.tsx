@@ -57,5 +57,5 @@ export default function AuthCallbackPage() {
     return () => { active = false; };
   }, [router]);
 
-  return <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-xl">{error ? <><CircleCheck className="mx-auto size-12 text-red-600" /><h1 className="mt-5 text-2xl font-extrabold">Konfirmasi gagal</h1><p role="alert" className="mt-3 leading-6 text-slate-600">{error}</p><a href="/login" className="mt-6 inline-flex min-h-11 items-center font-bold text-orange-700">Kembali ke login</a></> : <><LoaderCircle className="mx-auto size-12 animate-spin text-orange-600" /><h1 className="mt-5 text-2xl font-extrabold">Memverifikasi akun</h1><p className="mt-3 text-slate-600">Tunggu sebentar, Anda akan diarahkan otomatis.</p></>}</div>;
+  return <div className="text-center">{error ? <><CircleCheck className="mx-auto size-12 text-danger-fg" /><h1 className="mt-5 text-h2 font-extrabold tracking-tight">Konfirmasi gagal</h1><p role="alert" className="mt-3 leading-6 text-ink-2">{error}</p><a href="/login" className="btn btn-primary mt-6 min-h-[52px] w-full">Kembali ke login</a></> : <><LoaderCircle className="mx-auto size-12 animate-spin text-link" /><h1 className="mt-5 text-h2 font-extrabold tracking-tight">Memverifikasi akun</h1><p className="mt-3 text-ink-2">Tunggu sebentar, Anda akan diarahkan otomatis.</p></>}</div>;
 }

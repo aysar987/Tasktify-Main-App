@@ -11,7 +11,7 @@ import { TaskActions } from "@/components/task-actions";
 import { LiveLocation } from "@/components/live-location";
 import { PaymentPanel } from "@/components/payment-panel";
 import { TaskGallery } from "@/components/task-photos";
-import { PageHeader, StatusBadge } from "@/components/ui";
+import { InfoRow, PageHeader, StatusBadge } from "@/components/ui";
 import { getTask } from "@/lib/api";
 import { rupiah } from "@/lib/format";
 import type { Task } from "@/types";
@@ -31,16 +31,13 @@ export default function TaskDetailPage() {
   }, [id]);
   if (error)
     return (
-      <div
-        role="alert"
-        className="rounded-2xl border border-red-200 bg-red-50 p-6 font-semibold text-red-700"
-      >
+      <div role="alert" className="rounded-card bg-danger-bg p-6 font-semibold text-danger-fg">
         {error}
       </div>
     );
   if (!task)
     return (
-      <p className="py-16 text-center text-slate-500">Memuat detail task...</p>
+      <p className="py-16 text-center text-muted">Memuat detail task...</p>
     );
   // Decided by the backend per task: the same account can be the client of
   // one task and the provider of another.
@@ -57,49 +54,38 @@ export default function TaskDetailPage() {
   return (
     <>
       <PageHeader
-        eyebrow={task.id}
         title={task.title}
-        description="Detail pekerjaan dan perkembangan penyedia."
+        size="detail"
         backHref="/activity"
-        action={<StatusBadge status={task.status} />}
+        meta={
+          <>
+            <StatusBadge status={task.status} />
+            <span className="text-meta text-muted">{task.id}</span>
+          </>
+        }
       />
-      <TaskGallery images={task.images} />
-      <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
-        <div className="space-y-6">
-          <section className="rounded-2xl border border-slate-200 bg-white p-6">
-            <h2 className="font-[var(--font-manrope)] text-xl font-extrabold">
-              Informasi task
-            </h2>
-            <div className="mt-6 grid gap-5 sm:grid-cols-2">
-              {[
-                { icon: MapPin, label: "Lokasi", value: location },
-                { icon: CalendarDays, label: "Jadwal", value: task.date },
-                {
-                  icon: CircleDollarSign,
-                  label: "Anggaran",
-                  value: rupiah(task.budget),
-                },
-              ].map(({ icon: Icon, label, value }) => (
-                <div key={label} className="flex gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-600">
-                    <Icon className="size-5" />
-                  </span>
-                  <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                      {label}
-                    </span>
-                    <strong className="mt-1 block text-sm">{value}</strong>
-                  </div>
-                </div>
-              ))}
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <TaskGallery images={task.images} />
+          <section className="card p-6 sm:p-7">
+            <h2 className="text-[20px] font-extrabold text-ink">Informasi task</h2>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2">
+              <InfoRow icon={MapPin} label="Lokasi" value={location} />
+              <InfoRow icon={CalendarDays} label="Jadwal" value={task.date} />
             </div>
-            <div className="mt-6 border-t border-slate-200 pt-6">
-              <h3 className="font-bold">Catatan</h3>
-              <p className="mt-2 leading-7 text-slate-600">{task.note}</p>
+            <div className="mt-6 border-t border-divider pt-6">
+              <h3 className="text-[17px] font-extrabold text-ink">Catatan</h3>
+              <p className="mt-2 whitespace-pre-line text-body text-ink-2">{task.note}</p>
             </div>
           </section>
         </div>
-        <aside className="h-fit space-y-5 xl:sticky xl:top-28">
+        <aside className="flex flex-col gap-5 lg:sticky lg:top-6">
+          <section className="card p-6">
+            <span className="flex items-center gap-2 text-meta text-muted">
+              <CircleDollarSign className="size-4" strokeWidth={2} /> Anggaran
+            </span>
+            <strong className="mt-1 block text-[28px] font-extrabold leading-tight text-ink">{rupiah(task.budget)}</strong>
+          </section>
           <TaskEndedNotice task={task} perspective={perspective} />
           {/* The assigned provider sees the client; the client sees the provider; admins see both. */}
           {perspective === "provider" ? (
@@ -108,9 +94,9 @@ export default function TaskDetailPage() {
             // A cancelled task no longer has anyone "bertugas"; the rejection notice names the provider.
             <AssignedProviderCard provider={task.provider} title={ended ? "Penyedia" : undefined} />
           ) : ended ? null : task.status === "awaiting_payment" ? (
-            <section className="rounded-2xl border border-amber-200 bg-amber-50 p-6">
-              <h2 className="font-extrabold">Menunggu pembayaran</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
+            <section className="rounded-card bg-warn-bg p-6">
+              <h2 className="text-[17px] font-extrabold text-warn-fg">Menunggu pembayaran</h2>
+              <p className="mt-2 text-[15px] leading-relaxed text-warn-fg">
                 Task akan dipublikasikan ke penyedia setelah pembayaran Anda selesai.
               </p>
             </section>

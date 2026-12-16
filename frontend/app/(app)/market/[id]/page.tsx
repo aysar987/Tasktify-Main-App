@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, MapPin, Plus } from "lucide-react";
+import { MapPin, MessageSquareText, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -10,6 +10,7 @@ import { rupiah, serviceUnitLabels } from "@/lib/format";
 import type { MarketplaceListing } from "@/types";
 import { OpeningHoursCard } from "@/components/opening-hours-card";
 import { RatingBadge } from "@/components/rating-badge";
+import { PageHeader, outlineButton, primaryButton } from "@/components/ui";
 
 export default function MarketplaceListingDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -24,117 +25,114 @@ export default function MarketplaceListingDetailPage() {
 
   if (error)
     return (
-      <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 font-semibold text-red-700">
+      <div role="alert" className="rounded-card bg-danger-bg p-6 font-semibold text-danger-fg">
         {error}
       </div>
     );
-  if (!listing) return <p className="py-16 text-center text-slate-500">Memuat lapak...</p>;
+  if (!listing) return <p className="py-16 text-center text-muted">Memuat lapak...</p>;
 
   const services = listing.services?.filter((service) => service.isActive) ?? [];
 
+  const serviceTypeLabel = (type: string) =>
+    type === "buyer_location" ? "Pembeli datang ke lokasi" : type === "provider_travel" ? "Penjual datang ke pembeli" : "Antar-jemput";
+
   return (
-    <div className="-mx-4 -mb-7 -mt-7 sm:-mx-6 lg:-mx-10 lg:-mb-10 lg:-mt-10">
-      <div className="relative flex h-[300px] items-end overflow-hidden bg-gradient-to-br from-sky-300 via-blue-500 to-indigo-900 sm:h-[360px]">
-        {listing.imageUrl && <Image unoptimized src={listing.imageUrl} alt="" fill className="object-cover" />}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/5 to-transparent" />
-        <Link
-          href="/market"
-          aria-label="Kembali ke market"
-          className="absolute left-4 top-4 grid size-11 place-items-center rounded-full bg-white/90 text-slate-900 shadow-sm transition hover:bg-white sm:left-6 sm:top-6"
-        >
-          <ArrowLeft className="size-5" />
-        </Link>
-      </div>
+    <>
+      <PageHeader title={listing.name} size="detail" backHref="/market" meta={<><span className="text-meta text-muted">{listing.category}</span><RatingBadge rating={listing.rating} reviewCount={listing.reviewCount} size="md" /></>} />
 
-      <div className="relative z-10 -mt-10 space-y-4 px-4 pb-10 sm:px-6 lg:px-10">
-        <section className="rounded-[24px] bg-white p-6 shadow-xl shadow-slate-950/10">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h1 className="truncate font-[var(--font-manrope)] text-2xl font-extrabold text-slate-950">{listing.name}</h1>
-              <p className="mt-1 text-slate-500">{listing.category}</p>
-            </div>
-            <RatingBadge rating={listing.rating} reviewCount={listing.reviewCount} size="md" className="mt-1" />
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <div className="relative aspect-[16/9] overflow-hidden rounded-card bg-image-empty">
+            {listing.imageUrl && <Image unoptimized src={listing.imageUrl} alt="" fill className="object-cover" />}
           </div>
-          <div className="mt-3 flex flex-wrap items-center gap-4 text-sm text-slate-500">
-            <span className="flex items-center gap-1.5">
-              <MapPin className="size-4" />
-              {listing.location}
-            </span>
-          </div>
-          {listing.fullAddress && <p className="mt-3 text-sm leading-6 text-slate-600">{listing.fullAddress}</p>}
-          <div className="mt-4 flex flex-wrap gap-2">
-            {listing.serviceTypes.map((type) => (
-              <span key={type} className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800">
-                {type === "buyer_location" ? "Pembeli datang ke lokasi" : type === "provider_travel" ? "Penjual datang ke pembeli" : "Antar-jemput"}
-              </span>
+
+          <section className="card p-6 sm:p-7">
+            <h2 className="text-[20px] font-extrabold text-ink">Deskripsi Layanan</h2>
+            <p className="mt-3 whitespace-pre-line text-body text-ink-2">{listing.description}</p>
+          </section>
+
+          <section className="flex flex-col gap-3">
+            <h2 className="text-[20px] font-extrabold text-ink">Jenis Jasa</h2>
+            {services.map((service, index) => (
+              <div key={index} className="card flex items-center justify-between gap-4 px-5 py-4">
+                <div className="min-w-0 flex-1">
+                  <h3 className="truncate text-[17px] font-extrabold text-ink">{service.name}</h3>
+                  {service.description && <p className="mt-0.5 truncate text-meta text-muted">{service.description}</p>}
+                  {service.duration && <p className="mt-1 text-small text-muted">Estimasi: {service.duration}</p>}
+                </div>
+                <div className="shrink-0 text-right">
+                  <strong className="block text-[17px] font-extrabold text-ink">{rupiah(service.price)}</strong>
+                  <span className="text-small text-muted">{serviceUnitLabels[service.unit] ?? service.unit}</span>
+                </div>
+                {listing.providerId && (
+                  <Link
+                    href={`/request-task?listing=${encodeURIComponent(listing.id)}&service=${index}`}
+                    aria-label={`Pesan ${service.name}`}
+                    className="focus-ring grid size-10 shrink-0 place-items-center rounded-full bg-gradient-primary text-white shadow-btn transition hover:brightness-110"
+                  >
+                    <Plus className="size-5" strokeWidth={2.4} />
+                  </Link>
+                )}
+              </div>
             ))}
-          </div>
-          <Link
-            href={`/chat?listing=${encodeURIComponent(listing.id)}`}
-            className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#42B2FF] px-5 font-bold text-white transition hover:bg-[#2f9eef]"
-          >
-            Start Conversation
-          </Link>
-          {listing.whatsapp && (
-            <a href={`https://wa.me/${listing.whatsapp}`} target="_blank" rel="noreferrer" className="ml-2 mt-5 inline-flex min-h-12 items-center rounded-xl border border-emerald-300 px-5 font-bold text-emerald-800">
-              Hubungi via WhatsApp
-            </a>
-          )}
-        </section>
+            {services.length === 0 && <p className="card p-5 text-meta text-muted">Detail jenis jasa belum tersedia.</p>}
+          </section>
 
-        <section className="rounded-[24px] bg-white p-6 shadow-sm">
-          <h2 className="font-[var(--font-manrope)] text-xl font-extrabold text-slate-950">Deskripsi Layanan</h2>
-          <p className="mt-4 whitespace-pre-line leading-7 text-slate-600">{listing.description}</p>
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="px-1 font-[var(--font-manrope)] text-xl font-extrabold text-slate-950">Jenis Jasa</h2>
-          {services.map((service, index) => (
-            <div key={index} className="flex items-center justify-between gap-3 rounded-[24px] bg-white p-5 shadow-sm">
-              <div className="min-w-0">
-                <h3 className="truncate font-bold text-slate-950">{service.name}</h3>
-                {service.description && <p className="mt-0.5 truncate text-sm text-slate-500">{service.description}</p>}
-                {service.duration && <p className="mt-1 text-xs text-slate-500">Estimasi: {service.duration}</p>}
-              </div>
-              <div className="shrink-0 text-right">
-                <strong className="block text-sm text-slate-950">{rupiah(service.price)}</strong>
-                <span className="text-xs text-slate-500">{serviceUnitLabels[service.unit] ?? service.unit}</span>
-              </div>
-              {listing.providerId && (
-                <Link
-                  href={`/request-task?listing=${encodeURIComponent(listing.id)}&service=${index}`}
-                  aria-label={`Pesan ${service.name}`}
-                  className="grid size-9 shrink-0 place-items-center rounded-full bg-blue-500 text-white transition hover:bg-blue-600"
-                >
-                  <Plus className="size-5" />
-                </Link>
+          <section className="grid gap-5 sm:grid-cols-2">
+            <OpeningHoursCard hours={listing.operatingHours} />
+            <div className="flex flex-col gap-5">
+              {listing.termsWarranty && (
+                <div className="card p-6">
+                  <h2 className="text-card-title text-ink">Syarat &amp; garansi</h2>
+                  <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-ink-2">{listing.termsWarranty}</p>
+                </div>
+              )}
+              {(listing.instagramUrl || listing.tiktokUrl) && (
+                <div className="card p-6">
+                  <h2 className="text-card-title text-ink">Media sosial</h2>
+                  <div className="mt-3 flex flex-wrap gap-4 text-[15px] font-bold text-link">
+                    {listing.instagramUrl && <a href={listing.instagramUrl} target="_blank" rel="noreferrer" className="focus-ring rounded hover:text-link-hover hover:underline">Instagram</a>}
+                    {listing.tiktokUrl && <a href={listing.tiktokUrl} target="_blank" rel="noreferrer" className="focus-ring rounded hover:text-link-hover hover:underline">TikTok</a>}
+                  </div>
+                </div>
               )}
             </div>
-          ))}
-          {services.length === 0 && <p className="rounded-2xl bg-white p-5 text-sm text-slate-500">Detail jenis jasa belum tersedia.</p>}
-        </section>
+          </section>
+        </div>
 
-        <section className="grid gap-4 sm:grid-cols-2">
-          <OpeningHoursCard hours={listing.operatingHours} />
-          <div className="space-y-4">
-            {listing.termsWarranty && (
-              <div className="rounded-[24px] bg-white p-6 shadow-sm">
-                <h2 className="font-[var(--font-manrope)] text-lg font-extrabold text-slate-950">Syarat &amp; garansi</h2>
-                <p className="mt-3 whitespace-pre-line text-sm leading-6 text-slate-600">{listing.termsWarranty}</p>
-              </div>
-            )}
-            {(listing.instagramUrl || listing.tiktokUrl) && (
-              <div className="rounded-[24px] bg-white p-6 shadow-sm">
-                <h2 className="font-[var(--font-manrope)] text-lg font-extrabold text-slate-950">Media sosial</h2>
-                <div className="mt-3 flex flex-wrap gap-4 text-sm font-semibold text-blue-700">
-                  {listing.instagramUrl && <a href={listing.instagramUrl} target="_blank" rel="noreferrer">Instagram</a>}
-                  {listing.tiktokUrl && <a href={listing.tiktokUrl} target="_blank" rel="noreferrer">TikTok</a>}
-                </div>
-              </div>
+        <aside className="card flex flex-col gap-5 p-6 lg:sticky lg:top-6">
+          <div>
+            <span className="block text-meta text-muted">Mulai dari</span>
+            <strong className="mt-1 block text-[28px] font-extrabold leading-tight text-ink">{rupiah(listing.priceFrom)}</strong>
+          </div>
+          <div className="flex flex-col gap-2 border-t border-divider pt-5 text-[15px] text-ink-2">
+            <span className="flex items-center gap-2 font-semibold text-ink">
+              <MapPin className="size-5 shrink-0 text-accent" strokeWidth={2} />
+              {listing.location}
+            </span>
+            {listing.fullAddress && <p className="leading-relaxed">{listing.fullAddress}</p>}
+          </div>
+          {listing.serviceTypes.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {listing.serviceTypes.map((type) => (
+                <span key={type} className="badge bg-tint text-link">
+                  {serviceTypeLabel(type)}
+                </span>
+              ))}
+            </div>
+          )}
+          <div className="flex flex-col gap-3">
+            <Link href={`/chat?listing=${encodeURIComponent(listing.id)}`} className={`${primaryButton} min-h-[52px] w-full text-base`}>
+              <MessageSquareText className="size-5" strokeWidth={2} /> Start Conversation
+            </Link>
+            {listing.whatsapp && (
+              <a href={`https://wa.me/${listing.whatsapp}`} target="_blank" rel="noreferrer" className={`${outlineButton} min-h-[52px] w-full text-base`}>
+                Hubungi via WhatsApp
+              </a>
             )}
           </div>
-        </section>
+        </aside>
       </div>
-    </div>
+    </>
   );
 }

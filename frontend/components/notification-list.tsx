@@ -44,52 +44,56 @@ export function NotificationList() {
 
   const unreadCount = items.filter((item) => !item.readAt).length;
 
-  if (loading) return <p className="py-16 text-center text-slate-500">Memuat notifikasi...</p>;
+  if (loading) return <p className="py-16 text-center text-muted">Memuat notifikasi...</p>;
   if (error)
     return (
-      <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">
+      <p role="alert" className="rounded-input bg-danger-bg p-4 text-[15px] font-semibold text-danger-fg">
         {error}
       </p>
     );
   if (!items.length)
     return (
-      <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-        <Bell className="mx-auto mb-3 size-8 text-slate-400" />
-        <h2 className="font-[var(--font-manrope)] text-xl font-extrabold">Belum ada notifikasi</h2>
-        <p className="mt-2 text-slate-500">Kabar terbaru soal task Anda akan muncul di sini.</p>
+      <div className="card px-6 py-16 text-center">
+        <span className="icon-box mx-auto">
+          <Bell className="size-7" strokeWidth={2} />
+        </span>
+        <h2 className="mt-5 text-[22px] font-extrabold text-ink">Belum ada notifikasi</h2>
+        <p className="mt-2 text-ink-2">Kabar terbaru soal task Anda akan muncul di sini.</p>
       </div>
     );
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+    <div className="flex flex-col gap-3">
       {unreadCount > 0 && (
-        <div className="flex items-center gap-2 bg-orange-50 px-5 py-3 text-sm font-semibold text-orange-700">
-          <CheckCheck className="size-4" /> {unreadCount} belum dibaca
-        </div>
+        <p className="flex items-center gap-2 text-meta font-semibold text-link">
+          <CheckCheck className="size-4" strokeWidth={2} /> {unreadCount} belum dibaca
+        </p>
       )}
-      <div className="divide-y divide-slate-100">
-        {items.map((item) => {
-          // Older notifications may still contain raw status values.
-          const { title, body } = readableNotification(item.title, item.body);
-          return (
+      {items.map((item) => {
+        // Older notifications may still contain raw status values.
+        const { title, body } = readableNotification(item.title, item.body);
+        const unread = !item.readAt;
+        return (
           <Link
             key={item.id}
             href={item.href || "#"}
             onClick={() => void read(item)}
-            className={`flex items-start gap-3 p-5 transition hover:bg-slate-50 ${item.readAt ? "" : "bg-orange-50/40"}`}
+            className={`card-hover focus-ring flex items-start gap-4 rounded-card border px-5 py-[18px] transition ${unread ? "border-line bg-soft-blue" : "border-line bg-white hover:bg-canvas"}`}
           >
-            <span className={`mt-1.5 size-2 shrink-0 rounded-full ${item.readAt ? "bg-transparent" : "bg-orange-600"}`} />
+            <span className="grid size-10 shrink-0 place-items-center rounded-icon-sm bg-tint text-accent">
+              <Bell className="size-5" strokeWidth={2} />
+            </span>
             <div className="min-w-0 flex-1">
-              <strong className="block text-sm">{title}</strong>
-              <p className="mt-1 text-sm leading-6 text-slate-600">{body}</p>
-              <span className="mt-2 block text-xs text-slate-400">
+              <strong className="block text-[15px] font-bold text-ink">{title}</strong>
+              <p className="mt-1 text-meta text-ink-2">{body}</p>
+              <span className="mt-2 block text-small text-muted">
                 {new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(new Date(item.createdAt))}
               </span>
             </div>
+            {unread && <span className="mt-2 size-2 shrink-0 rounded-full bg-accent" aria-label="Belum dibaca" />}
           </Link>
-          );
-        })}
-      </div>
+        );
+      })}
     </div>
   );
 }
