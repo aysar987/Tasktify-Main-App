@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, ImagePlus, LoaderCircle, Plus, X } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, ImagePlus, LoaderCircle, Plus, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
@@ -9,7 +9,7 @@ import { LISTING_LIMITS as L, emptyMessage, labelProps, normalizeWhatsApp } from
 import { marketplaceCategories } from "@/lib/marketplace-categories";
 import { LISTING_DAYS, hasAnyHours, type DayHours, type DayKey } from "@/lib/opening-hours";
 import type { AccountVerification, MarketplaceListing, MarketplaceOperatingHours, MarketplaceListingService } from "@/types";
-import { FieldLabelText, PageHeader, RequiredNote, inputClass, primaryButton } from "./ui";
+import { FieldLabelText, PageHeader, RequiredNote, inputClass, outlineButton, primaryButton, secondaryButton } from "./ui";
 import { VerificationGate } from "./verification-gate";
 
 const serviceUnits = [
@@ -86,6 +86,9 @@ function toServiceDraft(service: MarketplaceListingService): ServiceDraft {
     isActive: service.isActive ?? true,
   };
 }
+
+const sectionCard = "card flex flex-col gap-5 p-6 sm:p-8";
+const sectionTitle = "text-[20px] font-extrabold text-ink";
 
 export function MyListingManager() {
   const [listing, setListing] = useState<MarketplaceListing | null>(null);
@@ -373,25 +376,21 @@ export function MyListingManager() {
     <>
       <PageHeader
         title="Kelola lapak"
-        description="Perbarui informasi, harga, foto, dan jenis jasa yang tampil di marketplace."
         action={
-          <Link
-            href="/market"
-            className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700"
-          >
-            Lihat marketplace
+          <Link href="/market" className={`${outlineButton} min-h-11`}>
+            Lihat marketplace <ArrowUpRight className="size-4" strokeWidth={2.2} />
           </Link>
         }
       />
       {loading ? (
-        <p className="py-16 text-center text-slate-500">Memuat lapak...</p>
+        <p className="py-16 text-center text-muted">Memuat lapak...</p>
       ) : error && !listing ? (
-        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">{error}</p>
+        <p role="alert" className="rounded-input border border-danger-line bg-danger-bg p-4 text-meta font-semibold text-danger-fg">{error}</p>
       ) : verification && verification.status !== "verified" ? (
         <VerificationGate verification={verification} returnTo="/manage-listing">
           {listing && (
             // Lapaks opened before "Verifikasi akun" was required stay as they are.
-            <p className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-3 text-left text-sm text-amber-900">
+            <p className="w-full rounded-input bg-warn-bg p-4 text-left text-[15px] text-warn-fg">
               Lapak <strong>{listing.name}</strong> tetap{" "}
               {listing.verificationStatus === "verified" ? "tampil di marketplace" : "tersimpan"}. Untuk mengubah atau mengajukan
               ulang lapak, selesaikan Verifikasi akun terlebih dahulu.
@@ -403,23 +402,24 @@ export function MyListingManager() {
           noValidate
           onSubmit={submit}
           onChange={handleFormChange}
-          className="max-w-4xl space-y-6 rounded-2xl border border-slate-200 bg-white p-5 md:p-7"
+          className="flex flex-col gap-6"
         >
           <ListingStatusBanner listing={listing} />
           {listing && !hasAnyHours(listing.operatingHours) && (
-            <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            <p className="rounded-input bg-warn-bg p-4 text-[15px] text-warn-fg">
               Atur jam buka agar pelanggan tahu kapan lapak kamu buka.{" "}
-              <a href="#jam-operasional" className="font-bold underline">Atur sekarang</a>
+              <a href="#jam-operasional" className="focus-ring rounded font-bold underline underline-offset-2">Atur sekarang</a>
             </p>
           )}
+          <section className={sectionCard}>
           <RequiredNote />
 
           <div className="grid gap-5 md:grid-cols-2">
-            <label className="block text-sm font-bold text-slate-700"><FieldLabelText {...labelProps("name")} />
+            <label className="block text-[15px] font-bold text-ink"><FieldLabelText {...labelProps("name")} />
               <input id="field-name" data-validation-key="name" name="name" required defaultValue={listing?.name} placeholder="Contoh: Budi Plumbing" aria-invalid={Boolean(errors.name)} className={inputClass} />
               <InlineError message={errors.name} />
             </label>
-            <label className="block text-sm font-bold text-slate-700"><FieldLabelText {...labelProps("category")} />
+            <label className="block text-[15px] font-bold text-ink"><FieldLabelText {...labelProps("category")} />
               <select id="field-category" data-validation-key="category" name="category" required defaultValue={listing?.category ?? ""} aria-invalid={Boolean(errors.category)} className={inputClass}>
                 <option value="" disabled>Pilih kategori</option>
                 {listing?.category && !marketplaceCategories.some((category) => category === listing.category) && <option value={listing.category}>{listing.category}</option>}
@@ -427,20 +427,20 @@ export function MyListingManager() {
               </select>
               <InlineError message={errors.category} />
             </label>
-            <label className="block text-sm font-bold text-slate-700"><FieldLabelText {...labelProps("location")} />
+            <label className="block text-[15px] font-bold text-ink"><FieldLabelText {...labelProps("location")} />
               <input id="field-location" data-validation-key="location" name="location" required defaultValue={listing?.location} placeholder="Contoh: Jakarta Selatan" aria-invalid={Boolean(errors.location)} className={inputClass} />
               <InlineError message={errors.location} />
             </label>
-            <div className="block text-sm font-bold text-slate-700">
+            <div className="block text-[15px] font-bold text-ink">
               Harga mulai dari
-              <div aria-readonly="true" className={`${inputClass} flex items-center text-slate-700`}>
+              <div aria-readonly="true" className={`${inputClass} flex items-center bg-canvas text-ink-2`}>
                 {lowestActivePrice === null ? "Isi harga jasa aktif" : formatRupiah(lowestActivePrice)}
               </div>
-              <span className="mt-1 block text-xs font-normal text-slate-500">Dihitung otomatis dari jasa yang aktif.</span>
+              <span className="mt-1.5 block text-small font-normal text-muted">Dihitung otomatis dari jasa yang aktif.</span>
             </div>
           </div>
 
-          <label className="block text-sm font-bold text-slate-700"><FieldLabelText {...labelProps("description")} />
+          <label className="block text-[15px] font-bold text-ink"><FieldLabelText {...labelProps("description")} />
             <textarea
               id="field-description"
               data-validation-key="description"
@@ -455,21 +455,21 @@ export function MyListingManager() {
               aria-invalid={Boolean(errors.description)}
               className={`${inputClass} py-3`}
             />
-            <span className="mt-1 block text-right text-xs font-normal text-slate-500">{description.length}/500</span>
+            <span className="mt-1.5 block text-right text-small font-normal text-muted">{description.length}/500</span>
             <InlineError message={errors.description} />
           </label>
 
           <section>
-            <p className="text-sm font-bold text-slate-700"><FieldLabelText {...labelProps("image")} /></p>
+            <p className="text-[15px] font-bold text-ink"><FieldLabelText {...labelProps("image")} /></p>
             <div className="mt-2 flex flex-wrap items-center gap-4">
-              <span className="relative flex h-24 w-36 items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50">
+              <span className="relative flex h-24 w-36 items-center justify-center overflow-hidden rounded-input border-[1.5px] border-dashed border-field bg-image-empty">
                 {imagePreview || listing?.imageUrl ? (
                   <Image unoptimized src={imagePreview || listing?.imageUrl || ""} alt="Pratinjau foto lapak" fill className="object-cover" />
                 ) : (
-                  <ImagePlus className="size-6 text-slate-400" />
+                  <ImagePlus className="size-6 text-muted" />
                 )}
               </span>
-              <label className="relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700">
+              <label className={`${secondaryButton} relative min-h-11 focus-within:ring-4 focus-within:ring-focus`}>
                 Pilih foto
                 <input
                   id="field-image"
@@ -480,16 +480,17 @@ export function MyListingManager() {
                   onChange={pickImage}
                 />
               </label>
-              <span className="text-xs text-slate-500">JPG, PNG, atau WebP, maksimal 5 MB. Kosongkan untuk mempertahankan foto saat ini.</span>
+              <span className="text-small text-muted">JPG, PNG, atau WebP, maksimal 5 MB. Kosongkan untuk mempertahankan foto saat ini.</span>
             </div>
             <InlineError message={errors.image} />
           </section>
+          </section>
 
-          <section className="border-t border-slate-200 pt-5">
+          <section className={sectionCard}>
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-sm font-bold"><FieldLabelText {...labelProps("services")} /></p>
-                <p className="mt-1 text-xs text-slate-500">Jasa aktif menentukan harga mulai yang ditampilkan di marketplace.</p>
+                <h2 className={sectionTitle}><FieldLabelText {...labelProps("services")} /></h2>
+                <p className="mt-1 text-small text-muted">Jasa aktif menentukan harga mulai yang ditampilkan di marketplace.</p>
               </div>
               <button
                 type="button"
@@ -498,14 +499,14 @@ export function MyListingManager() {
                   clearError("services");
                   setServices((current) => [...current, { ...emptyService }]);
                 }}
-                className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-slate-300 px-3 text-sm font-bold"
+                className={`${secondaryButton} min-h-10 px-4 text-meta`}
               >
-                <Plus className="size-4" />Tambah
+                <Plus className="size-4" strokeWidth={2.2} />Tambah
               </button>
             </div>
             <div className="mt-4 space-y-3">
               {services.map((service, index) => (
-                <div key={index} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <div key={index} className="rounded-help border border-line bg-canvas p-4">
                   <div className="grid gap-3 md:grid-cols-2">
                     <ServiceInput
                       id={`service-${index}-name`}
@@ -525,7 +526,7 @@ export function MyListingManager() {
                       onChange={(value) => updateService(index, "description", value)}
                       placeholder="Penjelasan singkat jasa"
                     />
-                    <label className="block text-sm font-bold text-slate-700">
+                    <label className="block text-[15px] font-bold text-ink">
                       <FieldLabelText {...labelProps("servicePrice")} />
                       <input
                         id={`service-${index}-price`}
@@ -541,7 +542,7 @@ export function MyListingManager() {
                       />
                       <InlineError message={errors[`service.${index}.price`]} />
                     </label>
-                    <label className="block text-sm font-bold text-slate-700">
+                    <label className="block text-[15px] font-bold text-ink">
                       <FieldLabelText {...labelProps("serviceUnit")} />
                       <select
                         id={`service-${index}-unit`}
@@ -569,9 +570,9 @@ export function MyListingManager() {
                         type="button"
                         aria-pressed={service.isActive}
                         onClick={() => updateService(index, "isActive", !service.isActive)}
-                        className="inline-flex min-h-12 items-center gap-3 text-sm font-bold text-slate-700"
+                        className="focus-ring inline-flex min-h-12 cursor-pointer items-center gap-3 rounded-pill pr-2 text-[15px] font-bold text-ink"
                       >
-                        <span className={`relative h-6 w-11 rounded-full transition ${service.isActive ? "bg-emerald-600" : "bg-slate-300"}`}>
+                        <span className={`relative h-6 w-11 rounded-full transition ${service.isActive ? "bg-accent" : "bg-field"}`}>
                           <span className={`absolute top-1 size-4 rounded-full bg-white transition ${service.isActive ? "left-6" : "left-1"}`} />
                         </span>
                         {service.isActive ? "Aktif" : "Nonaktif"}
@@ -584,7 +585,7 @@ export function MyListingManager() {
                           setDirty(true);
                           setServices((current) => current.filter((_, itemIndex) => itemIndex !== index));
                         }}
-                        className="grid size-11 place-items-center rounded-xl border border-slate-300 bg-white text-slate-500 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="focus-ring grid size-11 cursor-pointer place-items-center rounded-full border-[1.5px] border-field bg-white text-ink-2 hover:border-danger-line hover:text-danger-fg disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         <X className="size-4" />
                       </button>
@@ -596,10 +597,10 @@ export function MyListingManager() {
             <p data-validation-key="services" tabIndex={-1} className="mt-2"><InlineError message={errors.services} /></p>
           </section>
 
-          <section className="border-t border-slate-200 pt-5">
-            <h2 className="text-sm font-bold text-slate-700">Informasi kontak dan lokasi</h2>
+          <section className={sectionCard}>
+            <h2 className={sectionTitle}>Informasi kontak dan lokasi</h2>
             <div className="mt-4 grid gap-5 md:grid-cols-2">
-              <label className="block text-sm font-bold text-slate-700"><FieldLabelText {...labelProps("whatsapp")} />
+              <label className="block text-[15px] font-bold text-ink"><FieldLabelText {...labelProps("whatsapp")} />
                 <input
                   id="field-whatsapp"
                   data-validation-key="whatsapp"
@@ -612,10 +613,10 @@ export function MyListingManager() {
                   aria-invalid={Boolean(errors.whatsapp)}
                   className={inputClass}
                 />
-                <span className="mt-1 block text-xs font-normal text-slate-500">Boleh diawali 08, +62, atau 62. Disimpan dengan awalan 62.</span>
+                <span className="mt-1.5 block text-small font-normal text-muted">Boleh diawali 08, +62, atau 62. Disimpan dengan awalan 62.</span>
                 <InlineError message={errors.whatsapp} />
               </label>
-              <label className="block text-sm font-bold text-slate-700 md:col-span-2"><FieldLabelText {...labelProps("fullAddress")} />
+              <label className="block text-[15px] font-bold text-ink md:col-span-2"><FieldLabelText {...labelProps("fullAddress")} />
                 <textarea
                   id="field-fullAddress"
                   data-validation-key="fullAddress"
@@ -632,10 +633,10 @@ export function MyListingManager() {
                 <InlineError message={errors.fullAddress} />
               </label>
               <fieldset className="md:col-span-2">
-                <legend className="text-sm font-bold text-slate-700"><FieldLabelText {...labelProps("serviceTypes")} /></legend>
+                <legend className="text-[15px] font-bold text-ink"><FieldLabelText {...labelProps("serviceTypes")} /></legend>
                 <div id="field-serviceTypes" aria-invalid={Boolean(errors.serviceTypes)} className="mt-3 flex flex-wrap gap-x-6 gap-y-3">
                   {serviceTypeOptions.map(([value, label]) => (
-                    <label key={value} className="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
+                    <label key={value} className="inline-flex cursor-pointer items-center gap-2.5 text-[15px] font-semibold text-ink">
                       <input
                         type="checkbox"
                         data-validation-key="serviceTypes"
@@ -645,7 +646,7 @@ export function MyListingManager() {
                             event.target.checked ? [...current, value] : current.filter((type) => type !== value),
                           );
                         }}
-                        className="size-4 accent-orange-600"
+                        className="size-[18px] cursor-pointer accent-accent"
                       />
                       {label}
                     </label>
@@ -656,16 +657,16 @@ export function MyListingManager() {
             </div>
           </section>
 
-          <section id="jam-operasional" className="scroll-mt-28 border-t border-slate-200 pt-5">
+          <section id="jam-operasional" className={`${sectionCard} scroll-mt-28`}>
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h2 className="text-sm font-bold text-slate-700">Jam operasional</h2>
-                <p className="mt-1 text-xs text-slate-500">
+                <h2 className={sectionTitle}>Jam operasional</h2>
+                <p className="mt-1 text-small text-muted">
                   Atur satu hari, lalu terapkan ke semua hari dan ubah hari yang berbeda. Waktu dalam WITA.
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <select aria-label="Hari sumber jam operasional" value={copyDay} onChange={(event) => setCopyDay(event.target.value as DayKey)} className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm">
+                <select aria-label="Hari sumber jam operasional" value={copyDay} onChange={(event) => setCopyDay(event.target.value as DayKey)} className="focus-ring min-h-10 rounded-pill border-[1.5px] border-field bg-white px-4 text-meta font-semibold text-ink">
                   {LISTING_DAYS.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
                 </select>
                 <button
@@ -676,57 +677,57 @@ export function MyListingManager() {
                     setHours(Object.fromEntries(LISTING_DAYS.map(({ key }) => [key, { ...source }])) as FormOperatingHours);
                     setErrors((current) => Object.fromEntries(Object.entries(current).filter(([key]) => !key.startsWith("hours."))));
                   }}
-                  className="min-h-10 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold text-slate-700"
+                  className={`${secondaryButton} min-h-10 px-4 text-meta`}
                 >
                   Terapkan ke semua hari
                 </button>
               </div>
             </div>
-            <div className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200">
+            <div className="mt-5 divide-y divide-divider overflow-hidden rounded-help border border-line">
               {LISTING_DAYS.map(({ key: day, label }) => {
                 const dayHours = hours[day];
                 return (
-                  <div key={day} className="grid gap-3 p-3 sm:grid-cols-[1fr_1fr_1fr] sm:items-start">
-                    <label className="text-sm font-bold text-slate-700">
+                  <div key={day} className="grid gap-3 p-4 sm:grid-cols-[1fr_1fr_1fr] sm:items-start">
+                    <label className="text-[15px] font-bold text-ink">
                       {label}
                       <select
                         data-validation-key={`hours.${day}`}
                         value={dayHours.state}
                         onChange={(event) => updateHours(day, { state: event.target.value as HoursDay["state"] })}
-                        className="mt-1 min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-normal"
+                        className="input-field mt-1.5 min-h-11 px-4 text-[15px] font-normal"
                       >
                         {hourStates.map(([state, stateLabel]) => <option key={state} value={state}>{stateLabel}</option>)}
                       </select>
                     </label>
                     {dayHours.state === "open" ? (
                       <>
-                        <label className="text-xs font-semibold text-slate-600">Jam buka
+                        <label className="text-small font-semibold text-ink-2">Jam buka
                           <input
                             data-validation-key={`hours.${day}`}
                             type="time"
                             value={dayHours.openTime}
                             onChange={(event) => updateHours(day, { openTime: event.target.value })}
                             aria-invalid={Boolean(errors[`hours.${day}`])}
-                            className="mt-1 min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                            className="input-field mt-1.5 min-h-11 px-4 text-[15px] font-normal"
                           />
                         </label>
-                        <label className="text-xs font-semibold text-slate-600">Jam tutup
+                        <label className="text-small font-semibold text-ink-2">Jam tutup
                           <input
                             data-validation-key={`hours.${day}`}
                             type="time"
                             value={dayHours.closeTime}
                             onChange={(event) => updateHours(day, { closeTime: event.target.value })}
                             aria-invalid={Boolean(errors[`hours.${day}`])}
-                            className="mt-1 min-h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                            className="input-field mt-1.5 min-h-11 px-4 text-[15px] font-normal"
                           />
                           {dayHours.closeTime && dayHours.closeTime < dayHours.openTime && (
-                            <span className="mt-1 block font-normal text-slate-500">Tutup keesokan harinya.</span>
+                            <span className="mt-1 block font-normal text-muted">Tutup keesokan harinya.</span>
                           )}
                           <InlineError message={errors[`hours.${day}`]} />
                         </label>
                       </>
                     ) : (
-                      <p className="self-center text-sm text-slate-400 sm:col-span-2">
+                      <p className="self-center text-meta text-muted sm:col-span-2">
                         {dayHours.state === "open24" ? "Buka seharian" : dayHours.state === "closed" ? "Tutup" : "Ditampilkan sebagai \"-\" di lapak"}
                       </p>
                     )}
@@ -736,33 +737,33 @@ export function MyListingManager() {
             </div>
           </section>
 
-          <section className="border-t border-slate-200 pt-5">
-            <h2 className="text-sm font-bold text-slate-700">Informasi tambahan</h2>
+          <section className={sectionCard}>
+            <h2 className={sectionTitle}>Informasi tambahan</h2>
             <div className="mt-4 grid gap-5 md:grid-cols-2">
-              <label className="block text-sm font-bold text-slate-700"><FieldLabelText {...labelProps("instagramUrl")} />
+              <label className="block text-[15px] font-bold text-ink"><FieldLabelText {...labelProps("instagramUrl")} />
                 <input id="field-instagramUrl" data-validation-key="instagramUrl" name="instagramUrl" type="url" defaultValue={listing?.instagramUrl} placeholder="https://instagram.com/akun" aria-invalid={Boolean(errors.instagramUrl)} className={inputClass} />
                 <InlineError message={errors.instagramUrl} />
               </label>
-              <label className="block text-sm font-bold text-slate-700"><FieldLabelText {...labelProps("tiktokUrl")} />
+              <label className="block text-[15px] font-bold text-ink"><FieldLabelText {...labelProps("tiktokUrl")} />
                 <input id="field-tiktokUrl" data-validation-key="tiktokUrl" name="tiktokUrl" type="url" defaultValue={listing?.tiktokUrl} placeholder="https://tiktok.com/@akun" aria-invalid={Boolean(errors.tiktokUrl)} className={inputClass} />
                 <InlineError message={errors.tiktokUrl} />
               </label>
-              <label className="block text-sm font-bold text-slate-700 md:col-span-2"><FieldLabelText {...labelProps("termsWarranty")} />
+              <label className="block text-[15px] font-bold text-ink md:col-span-2"><FieldLabelText {...labelProps("termsWarranty")} />
                 <textarea id="field-termsWarranty" data-validation-key="termsWarranty" name="termsWarranty" maxLength={300} rows={3} defaultValue={listing?.termsWarranty} placeholder="Jelaskan syarat layanan atau garansi (maks. 300 karakter)" aria-invalid={Boolean(errors.termsWarranty)} className={`${inputClass} py-3`} />
-                <span className="mt-1 block text-right text-xs font-normal text-slate-500">Maksimal 300 karakter</span>
+                <span className="mt-1.5 block text-right text-small font-normal text-muted">Maksimal 300 karakter</span>
                 <InlineError message={errors.termsWarranty} />
               </label>
             </div>
           </section>
 
-          <div className="flex justify-end border-t border-slate-200 pt-5">
-            <button disabled={saving} className={primaryButton}>
+          {error && <p role="alert" className="rounded-input bg-danger-bg p-4 text-[15px] font-semibold text-danger-fg">{error}</p>}
+          {message && <p role="status" className="rounded-input bg-success-bg p-4 text-[15px] font-semibold text-success-fg">{message}</p>}
+          <div className="flex justify-end">
+            <button disabled={saving} className={`${primaryButton} min-h-[52px] px-10 text-base shadow-btn-lg`}>
               {saving ? <LoaderCircle className="size-5 animate-spin" /> : <CheckCircle2 className="size-5" />}
               {saving ? "Menyimpan..." : listing ? "Simpan perubahan" : "Ajukan lapak"}
             </button>
           </div>
-          {error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm font-semibold text-red-700">{error}</p>}
-          {message && <p role="status" className="rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">{message}</p>}
         </form>
       )}
     </>
@@ -771,19 +772,19 @@ export function MyListingManager() {
 
 function ListingStatusBanner({ listing }: { listing: MarketplaceListing | null }) {
   if (!listing) {
-    return <p className="rounded-xl bg-blue-50 p-4 text-sm leading-6 text-blue-900">Anda belum memiliki lapak. Isi formulir ini untuk mengajukan lapak baru; lapak akan diperiksa admin sebelum dipublikasikan.</p>;
+    return <p className="rounded-input bg-tint p-4 text-[15px] leading-6 text-link">Anda belum memiliki lapak. Isi formulir ini untuk mengajukan lapak baru; lapak akan diperiksa admin sebelum dipublikasikan.</p>;
   }
   if (listing.verificationStatus === "verified") {
-    return <p className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-900">Lapak disetujui dan tampil di marketplace. Perubahan yang disimpan akan ditinjau admin kembali.</p>;
+    return <p className="rounded-input bg-success-bg p-4 text-[15px] leading-6 text-success-fg">Lapak disetujui dan tampil di marketplace. Perubahan yang disimpan akan ditinjau admin kembali.</p>;
   }
   if (listing.verificationStatus === "rejected") {
-    return <p className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-900">Lapak ditolak. Perbaiki informasi berikut lalu ajukan kembali.{listing.verificationNote && <span className="mt-1 block"><strong>Alasan admin:</strong> {listing.verificationNote}</span>}</p>;
+    return <p className="rounded-input bg-danger-bg p-4 text-[15px] leading-6 text-danger-fg">Lapak ditolak. Perbaiki informasi berikut lalu ajukan kembali.{listing.verificationNote && <span className="mt-1 block"><strong>Alasan admin:</strong> {listing.verificationNote}</span>}</p>;
   }
-  return <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">Lapak sedang menunggu review admin. Perubahan yang disimpan akan mengirim ulang lapak untuk ditinjau.</p>;
+  return <p className="rounded-input bg-warn-bg p-4 text-[15px] leading-6 text-warn-fg">Lapak sedang menunggu review admin. Perubahan yang disimpan akan mengirim ulang lapak untuk ditinjau.</p>;
 }
 
 function InlineError({ message }: { message?: string }) {
-  return message ? <span role="alert" className="mt-1 block text-xs font-semibold text-red-700">{message}</span> : null;
+  return message ? <span role="alert" className="mt-1.5 block text-small font-semibold text-required">{message}</span> : null;
 }
 
 function ServiceInput({
@@ -804,7 +805,7 @@ function ServiceInput({
   placeholder: string;
 }) {
   return (
-    <label className="block text-sm font-bold text-slate-700">
+    <label className="block text-[15px] font-bold text-ink">
       {label}
       <input
         id={id}

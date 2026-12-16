@@ -17,7 +17,7 @@ import {
 import Link from "next/link";
 import { FormEvent, useEffect, useState, useSyncExternalStore } from "react";
 import { ProviderReviews } from "@/components/provider-reviews";
-import { FieldLabelText, PageHeader, RequiredNote, inputClass, primaryButton, secondaryButton } from "@/components/ui";
+import { FieldLabelText, PageHeader, RequiredNote, inputClass, outlineButton, primaryButton, secondaryButton } from "@/components/ui";
 import { VerificationUnlocks } from "@/components/verification-gate";
 import { userErrorMessage } from "@/lib/errors";
 import { UsernameField, type UsernameStatus } from "@/components/username-field";
@@ -33,10 +33,10 @@ import {
 import type { AccountVerificationStatus, Profile, Rating } from "@/types";
 
 const VERIFICATION_META: Record<AccountVerificationStatus, { icon: typeof ShieldCheck; label: string; className: string }> = {
-  unverified: { icon: ShieldQuestion, label: "Belum terverifikasi", className: "border-slate-200 bg-slate-50 text-slate-700" },
-  pending: { icon: ShieldQuestion, label: "Sedang ditinjau · biasanya 1×24 jam", className: "border-amber-200 bg-amber-50 text-amber-800" },
-  verified: { icon: ShieldCheck, label: "Akun terverifikasi", className: "border-emerald-200 bg-emerald-50 text-emerald-700" },
-  rejected: { icon: ShieldAlert, label: "Verifikasi ditolak", className: "border-red-200 bg-red-50 text-red-700" },
+  unverified: { icon: ShieldQuestion, label: "Belum terverifikasi", className: "bg-warn-bg text-warn-fg" },
+  pending: { icon: ShieldQuestion, label: "Sedang ditinjau · biasanya 1×24 jam", className: "bg-tint text-link" },
+  verified: { icon: ShieldCheck, label: "Akun terverifikasi", className: "bg-success-bg text-success-fg" },
+  rejected: { icon: ShieldAlert, label: "Verifikasi ditolak", className: "bg-danger-bg text-danger-fg" },
 };
 
 const noSubscribe = () => () => undefined;
@@ -188,27 +188,26 @@ export default function ProfilePage() {
   return (
     <>
       <PageHeader
-        eyebrow="Akun"
         title="Profil pengguna"
-        description="Kelola data diri dan Verifikasi akun Anda."
       />
-      <div className="grid gap-6 xl:grid-cols-[300px_1fr]">
-        <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-6 text-center">
-          <div className="relative mx-auto size-28">
+      <div className="grid items-start gap-6 lg:grid-cols-[280px_1fr]">
+        <aside className="card flex flex-col items-center p-6 text-center lg:sticky lg:top-6">
+          <div className="relative size-24">
             {profile?.avatarUrl ? (
               <img
                 src={profile.avatarUrl}
                 alt={`Foto ${profile.fullName}`}
-                className="size-28 rounded-3xl object-cover"
+                className="size-24 rounded-full object-cover"
               />
             ) : (
-              <span className="grid size-28 place-items-center rounded-3xl bg-slate-900 text-2xl font-bold text-white">
+              <span className="grid size-24 place-items-center rounded-full bg-ink text-2xl font-bold text-white">
                 {initials}
               </span>
             )}
-            <label className="absolute -bottom-2 -right-2 grid size-11 cursor-pointer place-items-center rounded-xl border-4 border-white bg-orange-600 text-white">
-              <Camera className="size-5" />
-              <span className="sr-only">Unggah foto profil</span>
+          </div>
+            <label className={`${secondaryButton} mt-4 min-h-10 px-4 text-meta focus-within:ring-4 focus-within:ring-focus`}>
+              <Camera className="size-4" strokeWidth={2} />
+              <span>Unggah foto profil</span>
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
@@ -216,23 +215,22 @@ export default function ProfilePage() {
                 className="sr-only"
               />
             </label>
-          </div>
-          <h2 className="mt-6 font-[var(--font-manrope)] text-xl font-extrabold">
+          <h2 className="mt-5 text-[20px] font-extrabold text-ink">
             {profile?.fullName || "Memuat..."}
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-meta text-muted">
             @{profile?.username || "pengguna"}
           </p>
-          <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">
+          <div className="badge mt-4 bg-success-bg text-success-fg">
             <ShieldCheck className="size-4" /> Email terverifikasi
           </div>
         </aside>
-        <div className="space-y-6">
+        <div className="flex min-w-0 flex-col gap-6">
           <form
             onSubmit={submit}
-            className="rounded-2xl border border-slate-200 bg-white p-5 md:p-7"
+            className="card p-6 sm:p-8"
           >
-            <h2 className="font-[var(--font-manrope)] text-xl font-extrabold">
+            <h2 className="text-[20px] font-extrabold text-ink">
               Informasi pribadi
             </h2>
             <RequiredNote className="mt-1" />
@@ -248,7 +246,7 @@ export default function ProfilePage() {
                   minLength={2}
                   maxLength={100}
                 />
-                <label className="block text-sm font-bold text-slate-700">
+                <label className="block text-[15px] font-bold text-ink">
                   <FieldLabelText label="Username" required />
                   <UsernameField
                     value={usernameDraft ?? profile.username}
@@ -292,10 +290,10 @@ export default function ProfilePage() {
                 />
               </div>
             )}
-            <div className="mt-7 flex justify-end border-t border-slate-200 pt-6">
+            <div className="mt-7 flex justify-end border-t border-divider pt-6">
               <button
                 disabled={saving || !profile}
-                className={`${primaryButton} disabled:opacity-50`}
+                className={`${primaryButton} min-h-[52px] px-8 text-base`}
               >
                 {saving && <LoaderCircle className="size-5 animate-spin" />}
                 Simpan perubahan
@@ -305,15 +303,15 @@ export default function ProfilePage() {
           <form
             id="verifikasi-akun"
             onSubmit={verificationSubmit}
-            className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-5 md:p-7"
+            className="card scroll-mt-24 p-6 sm:p-8"
           >
             <div className="flex items-center gap-3">
-              <ShieldCheck className="size-6 text-orange-600" />
+              <span className="icon-box size-12 rounded-icon-sm"><ShieldCheck className="size-6" strokeWidth={2} /></span>
               <div>
-                <h2 className="font-[var(--font-manrope)] text-xl font-extrabold">
+                <h2 className="text-[20px] font-extrabold text-ink">
                   Verifikasi akun
                 </h2>
-                <p className="text-sm text-slate-500">
+                <p className="text-meta text-muted">
                   Cukup sekali untuk menerima task dan membuka lapak.
                 </p>
               </div>
@@ -322,24 +320,24 @@ export default function ProfilePage() {
               const meta = VERIFICATION_META[verificationStatus];
               const StatusIcon = meta.icon;
               return (
-                <span className={`mt-5 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold ${meta.className}`}>
+                <span className={`badge mt-5 min-h-8 px-3 text-small ${meta.className}`}>
                   <StatusIcon className="size-4" />
                   {meta.label}
                 </span>
               );
             })()}
             {verificationStatus === "rejected" && verification?.note && (
-              <p className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              <p className="mt-3 rounded-input bg-danger-bg p-4 text-[15px] text-danger-fg">
                 <strong>Alasan ditolak:</strong> {verification.note}
               </p>
             )}
-            <div className="mt-5 rounded-xl bg-slate-50 p-4">
-              <p className="mb-3 text-sm font-bold text-slate-900">
+            <div className="mt-5 rounded-help bg-soft-blue p-2">
+              <p className="px-3.5 pb-1 pt-3 text-[15px] font-bold text-ink">
                 {verificationStatus === "verified" ? "Sudah terbuka untuk Anda:" : "Yang Anda dapatkan setelah terverifikasi:"}
               </p>
               <VerificationUnlocks />
               {verificationStatus === "verified" && (
-                <div className="mt-4 flex flex-wrap gap-3">
+                <div className="flex flex-wrap gap-3 px-3.5 pb-3 pt-2">
                   {continueTo ? (
                     <Link href={continueTo} className={primaryButton}>
                       Lanjutkan <ArrowRight className="size-5" />
@@ -347,18 +345,18 @@ export default function ProfilePage() {
                   ) : (
                     <>
                       <Link href="/penyedia" className={primaryButton}>Cari task</Link>
-                      <Link href="/manage-listing" className={secondaryButton}>Kelola lapak</Link>
+                      <Link href="/manage-listing" className={outlineButton}>Kelola lapak</Link>
                     </>
                   )}
                 </div>
               )}
             </div>
             {verificationFeedback?.tone === "success" ? (
-              <p role="status" className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-700">
+              <p role="status" className="mt-4 rounded-input bg-success-bg p-4 text-[15px] font-semibold text-success-fg">
                 {verificationFeedback.text}
               </p>
             ) : verificationStatus === "pending" && (
-              <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+              <p className="mt-4 rounded-input bg-warn-bg p-4 text-[15px] text-warn-fg">
                 Verifikasi sedang ditinjau admin. Biasanya selesai dalam 1×24 jam. Anda akan mendapat notifikasi, jadi tidak perlu mengirim ulang.
               </p>
             )}
@@ -366,51 +364,51 @@ export default function ProfilePage() {
               <>
                 <div className="mt-6 grid gap-5 md:grid-cols-2">
                   <div>
-                    <span className="block text-sm font-bold text-slate-700">Nama lengkap</span>
-                    <p className="mt-2 flex min-h-12 items-center rounded-xl border border-slate-200 bg-slate-50 px-4 text-slate-700">{profile?.fullName || "-"}</p>
+                    <span className="block text-[15px] font-bold text-ink">Nama lengkap</span>
+                    <p className="mt-2 flex min-h-12 items-center rounded-input border-[1.5px] border-line bg-canvas px-5 text-ink-2">{profile?.fullName || "-"}</p>
                   </div>
                   <div>
-                    <span className="block text-sm font-bold text-slate-700">Username</span>
-                    <p className="mt-2 flex min-h-12 items-center rounded-xl border border-slate-200 bg-slate-50 px-4 text-slate-700">@{profile?.username || "-"}</p>
+                    <span className="block text-[15px] font-bold text-ink">Username</span>
+                    <p className="mt-2 flex min-h-12 items-center rounded-input border-[1.5px] border-line bg-canvas px-5 text-ink-2">@{profile?.username || "-"}</p>
                   </div>
                   <div>
-                    <span className="block text-sm font-bold text-slate-700">Nomor HP</span>
-                    <p className="mt-2 flex min-h-12 items-center rounded-xl border border-slate-200 bg-slate-50 px-4 text-slate-700">{profile?.phone || "Belum diisi"}</p>
+                    <span className="block text-[15px] font-bold text-ink">Nomor HP</span>
+                    <p className="mt-2 flex min-h-12 items-center rounded-input border-[1.5px] border-line bg-canvas px-5 text-ink-2">{profile?.phone || "Belum diisi"}</p>
                   </div>
                   <div>
-                    <span className="block text-sm font-bold text-slate-700">Email</span>
-                    <p className="mt-2 flex min-h-12 items-center rounded-xl border border-slate-200 bg-slate-50 px-4 text-slate-700">{profile?.email || "Belum diisi"}</p>
+                    <span className="block text-[15px] font-bold text-ink">Email</span>
+                    <p className="mt-2 flex min-h-12 items-center rounded-input border-[1.5px] border-line bg-canvas px-5 text-ink-2">{profile?.email || "Belum diisi"}</p>
                   </div>
                 </div>
                 {!identityComplete && (
-                  <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-800">
+                  <p className="mt-4 rounded-input bg-warn-bg p-4 text-[15px] font-semibold text-warn-fg">
                     Lengkapi nomor HP dan email di bagian &quot;Informasi pribadi&quot; di atas sebelum Verifikasi akun.
                   </p>
                 )}
-                <label className="mt-5 block text-sm font-bold text-slate-700">
+                <label className="mt-5 block text-[15px] font-bold text-ink">
                   <FieldLabelText label="Foto KTP" required />
-                  <span className="mt-2 flex items-center gap-2 rounded-xl border border-slate-300 px-4 py-3">
-                    <IdCard className="size-5 shrink-0 text-slate-400" />
-                    <input type="file" name="ktp" accept="image/png,image/jpeg,image/webp" required disabled={!identityComplete} className="w-full text-sm" />
+                  <span className="mt-2 flex items-center gap-3 rounded-input border-[1.5px] border-dashed border-field bg-canvas px-5 py-5 focus-within:border-accent focus-within:ring-4 focus-within:ring-focus">
+                    <IdCard className="size-6 shrink-0 text-accent" strokeWidth={2} />
+                    <input type="file" name="ktp" accept="image/png,image/jpeg,image/webp" required disabled={!identityComplete} className="w-full cursor-pointer text-meta font-normal text-ink-2 file:mr-3 file:cursor-pointer file:rounded-pill file:border-0 file:bg-tint file:px-4 file:py-2 file:font-bold file:text-link disabled:cursor-not-allowed" />
                   </span>
-                  <span className="mt-2 block text-xs font-normal text-slate-500">JPG, PNG, atau WebP, maksimal 5 MB. Dipakai admin untuk verifikasi identitas, tidak ditampilkan ke publik.</span>
+                  <span className="mt-2 block text-small font-normal text-muted">JPG, PNG, atau WebP, maksimal 5 MB. Dipakai admin untuk verifikasi identitas, tidak ditampilkan ke publik.</span>
                 </label>
               </>
             )}
             {ktpPreview && verificationStatus !== "verified" && (
               <div className="mt-4">
-                <span className="block text-sm font-bold text-slate-700">KTP yang terkirim</span>
-                <img src={ktpPreview} alt="Foto KTP" className="mt-2 max-h-48 rounded-xl border border-slate-200 object-contain" />
+                <span className="block text-[15px] font-bold text-ink">KTP yang terkirim</span>
+                <img src={ktpPreview} alt="Foto KTP" className="mt-2 max-h-48 rounded-input border border-line object-contain" />
               </div>
             )}
             {verificationFeedback?.tone === "error" && (
-              <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">
+              <p role="alert" className="mt-4 rounded-input bg-danger-bg p-4 text-[15px] font-semibold text-danger-fg">
                 {verificationFeedback.text}
               </p>
             )}
             {canSubmitVerification && (
-              <div className="mt-7 flex justify-end border-t border-slate-200 pt-6">
-                <button disabled={saving || !profile || !identityComplete} className={`${primaryButton} disabled:opacity-50`}>
+              <div className="mt-7 flex justify-end border-t border-divider pt-6">
+                <button disabled={saving || !profile || !identityComplete} className={`${primaryButton} min-h-[52px] px-8 text-base`}>
                   {saving && <LoaderCircle className="size-5 animate-spin" />}
                   {verificationStatus === "rejected" ? "Kirim ulang verifikasi" : "Kirim verifikasi"}
                 </button>
@@ -419,7 +417,7 @@ export default function ProfilePage() {
           </form>
           {profile?.provider && (
             <div>
-              <h2 className="mb-4 font-[var(--font-manrope)] text-xl font-extrabold">
+              <h2 className="mb-4 text-[20px] font-extrabold text-ink">
                 Ulasan yang Anda terima ({ratings.length})
               </h2>
               <ProviderReviews ratings={ratings} />
@@ -428,7 +426,7 @@ export default function ProfilePage() {
           {error && (
             <p
               role="alert"
-              className="rounded-xl bg-red-50 p-4 text-sm font-semibold text-red-700"
+              className="rounded-input bg-danger-bg p-4 text-[15px] font-semibold text-danger-fg"
             >
               {error}
             </p>
@@ -436,7 +434,7 @@ export default function ProfilePage() {
           {message && (
             <p
               role="status"
-              className="rounded-xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700"
+              className="rounded-input bg-success-bg p-4 text-[15px] font-semibold text-success-fg"
             >
               {message}
             </p>
@@ -468,10 +466,10 @@ function Field({
   maxLength?: number;
 }) {
   return (
-    <label className="block text-sm font-bold text-slate-700">
+    <label className="block text-[15px] font-bold text-ink">
       <FieldLabelText label={label} required={required} />
       <span className="relative block">
-        <Icon className="absolute left-4 top-[calc(50%+.25rem)] size-5 -translate-y-1/2 text-slate-400" />
+        <Icon className="pointer-events-none absolute left-5 top-[calc(50%+.25rem)] size-5 -translate-y-1/2 text-muted" strokeWidth={2} />
         <input
           name={name}
           type={type}
@@ -480,7 +478,7 @@ function Field({
           required={required}
           minLength={minLength}
           maxLength={maxLength}
-          className={`${inputClass} pl-12`}
+          className={`${inputClass} pl-[52px]`}
         />
       </span>
     </label>

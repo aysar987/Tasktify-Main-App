@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { TaskGallery } from "@/components/task-photos";
 import { Toast, useToast } from "@/components/toast";
 import { VerificationGate } from "@/components/verification-gate";
-import { PageHeader, primaryButton } from "@/components/ui";
+import { InfoRow, PageHeader, primaryButton } from "@/components/ui";
 import { ApiError, VERIFICATION_ERROR_CODES, claimTask, getOpenTask, getProfile } from "@/lib/api";
 import { isConnectionError, userErrorMessage } from "@/lib/errors";
 import { rupiah } from "@/lib/format";
@@ -70,61 +70,57 @@ export default function MarketplaceTaskDetailPage() {
   if (gate) return <VerificationGate verification={gate} returnTo={`/marketplace/${id}`} />;
   if (error)
     return (
-      <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 font-semibold text-red-700">
+      <div role="alert" className="rounded-card bg-danger-bg p-6 font-semibold text-danger-fg">
         {error}
       </div>
     );
-  if (!task) return <p className="py-16 text-center text-slate-500">Memuat detail task...</p>;
+  if (!task) return <p className="py-16 text-center text-muted">Memuat detail task...</p>;
 
   return (
     <>
-      <PageHeader eyebrow={task.id} title={task.title} description="Detail permintaan dari klien, siap diambil siapa cepat." backHref="/marketplace" />
-      <TaskGallery images={task.images} />
-      <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
-        <section className="rounded-2xl border border-slate-200 bg-white p-6">
-          <h2 className="font-[var(--font-manrope)] text-xl font-extrabold">Informasi task</h2>
-          <div className="mt-6 grid gap-5 sm:grid-cols-2">
-            {[
-              { icon: MapPin, label: "Area", value: task.location || "Ditampilkan setelah task diambil" },
-              { icon: CalendarDays, label: "Jadwal", value: task.date },
-              { icon: CircleDollarSign, label: "Anggaran", value: rupiah(task.budget) },
-            ].map(({ icon: Icon, label, value }) => (
-              <div key={label} className="flex gap-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-600">
-                  <Icon className="size-5" />
-                </span>
-                <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-400">{label}</span>
-                  <strong className="mt-1 block text-sm">{value}</strong>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="mt-6 border-t border-slate-200 pt-6">
-            <h3 className="font-bold">Catatan</h3>
-            <p className="mt-2 leading-7 text-slate-600">{task.note}</p>
-          </div>
-        </section>
-        <aside className="h-fit space-y-4 rounded-2xl border border-orange-200 bg-orange-50 p-6 xl:sticky xl:top-28">
+      <PageHeader
+        title={task.title}
+        size="detail"
+        backHref="/marketplace"
+        meta={<span className="text-meta text-muted">{task.id}</span>}
+      />
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <TaskGallery images={task.images} />
+          <section className="card p-6 sm:p-7">
+            <h2 className="text-[20px] font-extrabold text-ink">Informasi task</h2>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2">
+              <InfoRow icon={MapPin} label="Area" value={task.location || "Ditampilkan setelah task diambil"} />
+              <InfoRow icon={CalendarDays} label="Jadwal" value={task.date} />
+            </div>
+            <div className="mt-6 border-t border-divider pt-6">
+              <h3 className="text-[17px] font-extrabold text-ink">Catatan</h3>
+              <p className="mt-2 whitespace-pre-line text-body text-ink-2">{task.note}</p>
+            </div>
+          </section>
+        </div>
+        <aside className="card flex flex-col gap-4 p-6 lg:sticky lg:top-6">
           <div>
-            <span className="block text-xs text-slate-500">Harga tetap</span>
-            <strong className="text-lg text-slate-950">{rupiah(task.budget)}</strong>
+            <span className="flex items-center gap-2 text-meta text-muted">
+              <CircleDollarSign className="size-4" strokeWidth={2} /> Harga tetap
+            </span>
+            <strong className="mt-1 block text-[28px] font-extrabold leading-tight text-ink">{rupiah(task.budget)}</strong>
           </div>
           {unavailable ? (
-            <p role="status" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">
+            <p role="status" className="rounded-input bg-danger-bg p-4 text-[15px] font-semibold text-danger-fg">
               {unavailable} Task ini tidak bisa diambil lagi.
             </p>
           ) : (
             <>
-              <p className="text-sm leading-6 text-slate-600">Alamat lengkap dan kontak klien ditampilkan setelah Anda mengambil task ini.</p>
-              <button type="button" disabled={claiming} onClick={claim} className={`${primaryButton} w-full`}>
-                {claiming ? <LoaderCircle className="size-5 animate-spin" /> : <Check className="size-5" />} Ambil task ini
+              <p className="text-[15px] leading-relaxed text-ink-2">Alamat lengkap dan kontak klien ditampilkan setelah Anda mengambil task ini.</p>
+              <button type="button" disabled={claiming} onClick={claim} className={`${primaryButton} min-h-[52px] w-full text-base`}>
+                {claiming ? <LoaderCircle className="size-5 animate-spin" /> : <Check className="size-5" strokeWidth={2.4} />} Ambil task ini
               </button>
             </>
           )}
         </aside>
-        <Toast toast={toast} onClose={closeToast} />
       </div>
+      <Toast toast={toast} onClose={closeToast} />
     </>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, ChevronDown, Search, Store } from "lucide-react";
+import { ArrowLeftRight, ChevronDown, Store } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MARKETPLACE_PAGE_SIZE, MARKETPLACE_SEARCH_MAX, getMarketplaceListings } from "@/lib/api";
@@ -9,6 +9,7 @@ import { marketplaceCategories } from "@/lib/marketplace-categories";
 import { MarketplaceListingCard } from "@/components/marketplace-listing-card";
 import type { MarketplaceListing } from "@/types";
 import { compareByRating } from "@/components/rating-badge";
+import { PageSection, SearchHero, chipActiveClass, chipClass, primaryButton, secondaryButton } from "@/components/ui";
 
 const categories = marketplaceCategories;
 const PAGE_SIZE = 12;
@@ -17,7 +18,7 @@ type FeeSort = "default" | "asc" | "desc";
 type RelevanceSort = "relevan" | "rating" | "jobs";
 type OpenMenu = "fee" | "terkait" | "filter" | null;
 
-export function MarketplaceBrowser({ initialQuery = "" }: { initialQuery?: string }) {
+export function MarketplaceBrowser({ title, initialQuery = "" }: { title: string; initialQuery?: string }) {
   const [query, setQuery] = useState(initialQuery);
   const [listings, setListings] = useState<MarketplaceListing[]>([]);
   const [loading, setLoading] = useState(true);
@@ -115,214 +116,219 @@ export function MarketplaceBrowser({ initialQuery = "" }: { initialQuery?: strin
     setVisibleCount(PAGE_SIZE);
   }
 
+  const menuClass = "absolute left-0 top-full z-20 mt-2 w-52 overflow-hidden rounded-input border border-line bg-white p-1.5 shadow-card";
+  const menuItemClass = (selected: boolean) =>
+    `focus-ring flex min-h-10 w-full cursor-pointer items-center rounded-nav px-3 text-left text-[15px] transition hover:bg-canvas ${selected ? "bg-tint font-bold text-link" : "font-semibold text-ink-2"}`;
+
   return (
-    <div>
-      <label className="relative mb-4 block">
-        <span className="sr-only">Cari lapak</span>
-        <Search className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400" />
-        <input
-          value={query}
-          maxLength={MARKETPLACE_SEARCH_MAX}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setVisibleCount(PAGE_SIZE);
-          }}
-          placeholder="Cari lapak atau jasa, misalnya keran"
-          className="min-h-12 w-full rounded-2xl border-0 bg-slate-100 pl-12 pr-4 text-base outline-none placeholder:text-slate-400 focus:ring-4 focus:ring-orange-100"
-        />
-      </label>
+    <>
+      <SearchHero
+        title={title}
+        label="Cari lapak"
+        value={query}
+        maxLength={MARKETPLACE_SEARCH_MAX}
+        placeholder="Cari lapak atau jasa, misalnya keran"
+        onChange={(value) => {
+          setQuery(value);
+          setVisibleCount(PAGE_SIZE);
+        }}
+      />
 
-      <div ref={toolbarRef} className="relative mb-5 flex flex-wrap items-center gap-2.5">
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => setOpenMenu((current) => (current === "fee" ? null : "fee"))}
-            className={`flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-sm font-bold transition ${
-              feeSort !== "default" ? "border-orange-600 bg-orange-50 text-orange-700" : "border-slate-200 bg-slate-100 text-slate-900 hover:border-slate-300"
-            }`}
-          >
-            Fee <ChevronDown className="size-4" />
-          </button>
-          {openMenu === "fee" && (
-            <div className="absolute left-0 top-full z-20 mt-2 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
-              {(
-                [
-                  ["default", "Semua Harga"],
-                  ["asc", "Harga Terendah"],
-                  ["desc", "Harga Tertinggi"],
-                ] as [FeeSort, string][]
-              ).map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => {
-                    setFeeSort(value);
-                    setOpenMenu(null);
-                    setVisibleCount(PAGE_SIZE);
-                  }}
-                  className={`flex w-full cursor-pointer items-center px-4 py-2.5 text-left text-sm font-semibold transition hover:bg-slate-50 ${feeSort === value ? "text-orange-700" : "text-slate-700"}`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => setOpenMenu((current) => (current === "terkait" ? null : "terkait"))}
-            className={`flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-sm font-bold transition ${
-              relevanceSort !== "relevan" ? "border-orange-600 bg-orange-50 text-orange-700" : "border-slate-200 bg-slate-100 text-slate-900 hover:border-slate-300"
-            }`}
-          >
-            Terkait <ChevronDown className="size-4" />
-          </button>
-          {openMenu === "terkait" && (
-            <div className="absolute left-0 top-full z-20 mt-2 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
-              {(
-                [
-                  ["relevan", "Paling Relevan"],
-                  ["rating", "Rating Tertinggi"],
-                  ["jobs", "Tugas Terbanyak"],
-                ] as [RelevanceSort, string][]
-              ).map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => {
-                    setRelevanceSort(value);
-                    setOpenMenu(null);
-                    setVisibleCount(PAGE_SIZE);
-                  }}
-                  className={`flex w-full cursor-pointer items-center px-4 py-2.5 text-left text-sm font-semibold transition hover:bg-slate-50 ${relevanceSort === value ? "text-orange-700" : "text-slate-700"}`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => setOpenMenu((current) => (current === "filter" ? null : "filter"))}
-            className={`flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-sm font-bold transition ${
-              activeFilterCount > 0 ? "border-orange-600 bg-orange-50 text-orange-700" : "border-slate-200 bg-slate-100 text-slate-900 hover:border-slate-300"
-            }`}
-          >
-            Filter <ArrowLeftRight className="size-4 rotate-90" />
-            {activeFilterCount > 0 && (
-              <span className="grid size-4 place-items-center rounded-full bg-orange-600 text-xs font-bold text-white">{activeFilterCount}</span>
-            )}
-          </button>
-          {openMenu === "filter" && (
-            <div className="absolute right-0 top-full z-20 mt-2 w-64 rounded-xl border border-slate-200 bg-white p-4 shadow-lg">
-              <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">Kategori</p>
-              <div className="flex flex-col gap-2">
-                {categories.map((item) => (
-                  <label key={item} className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
-                    <input
-                      type="checkbox"
-                      checked={selectedCategories.includes(item)}
-                      onChange={() => toggleCategory(item)}
-                      className="size-4 rounded border-slate-300 text-orange-600 focus:ring-orange-500"
-                    />
-                    {item}
-                  </label>
-                ))}
-              </div>
-              <label className="mt-3 flex cursor-pointer items-center gap-2 border-t border-slate-100 pt-3 text-sm font-semibold text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={verifiedOnly}
-                  onChange={(event) => {
-                    setVerifiedOnly(event.target.checked);
-                    setVisibleCount(PAGE_SIZE);
-                  }}
-                  className="size-4 rounded border-slate-300 text-orange-600 focus:ring-orange-500"
-                />
-                Hanya Terverifikasi
-              </label>
-              {activeFilterCount > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategories([]);
-                    setVerifiedOnly(false);
-                    setVisibleCount(PAGE_SIZE);
-                  }}
-                  className="mt-3 w-full cursor-pointer text-center text-sm font-bold text-orange-700 hover:underline"
-                >
-                  Reset filter
-                </button>
+      <PageSection className="pb-10 pt-7 lg:pb-[72px]" innerClassName="flex flex-col gap-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div ref={toolbarRef} className="relative flex flex-wrap items-center gap-2.5">
+            <div className="relative">
+              <button
+                type="button"
+                aria-expanded={openMenu === "fee"}
+                onClick={() => setOpenMenu((current) => (current === "fee" ? null : "fee"))}
+                className={feeSort !== "default" ? chipActiveClass : chipClass}
+              >
+                Fee <ChevronDown className="size-4" strokeWidth={2} />
+              </button>
+              {openMenu === "fee" && (
+                <div className={menuClass}>
+                  {(
+                    [
+                      ["default", "Semua Harga"],
+                      ["asc", "Harga Terendah"],
+                      ["desc", "Harga Tertinggi"],
+                    ] as [FeeSort, string][]
+                  ).map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => {
+                        setFeeSort(value);
+                        setOpenMenu(null);
+                        setVisibleCount(PAGE_SIZE);
+                      }}
+                      className={menuItemClass(feeSort === value)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
               )}
             </div>
-          )}
-        </div>
-      </div>
 
-      <p className="mb-4 text-sm text-slate-500">
-        {loading
-          ? "Memuat marketplace..."
-          : query.trim()
-            ? `Menampilkan ${visible.length} jasa dari total ${filtered.length} untuk "${query.trim()}"`
-            : `Menampilkan ${visible.length} jasa dari total ${filtered.length}`}
-      </p>
-
-      {error && (
-        <p role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">
-          {error}
-        </p>
-      )}
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {visible.map((listing) => (
-          <MarketplaceListingCard key={listing.id} listing={listing} />
-        ))}
-      </div>
-
-      {!loading && !error && filtered.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-          <Store className="mx-auto size-9 text-slate-400" />
-          {searchTerm ? (
-            <>
-              <h2 className="mt-4 font-[var(--font-manrope)] text-xl font-extrabold">Tidak ada hasil untuk &ldquo;{searchTerm}&rdquo;</h2>
-              <ul className="mx-auto mt-3 max-w-sm space-y-1 text-left text-sm text-slate-500">
-                <li>• Periksa ejaan kata pencarian.</li>
-                <li>• Coba kata yang lebih umum, misalnya &ldquo;pipa&rdquo; atau &ldquo;listrik&rdquo;.</li>
-                <li>• Atau buat task, supaya penyedia yang bisa membantu mengambilnya.</li>
-              </ul>
-              <Link
-                href="/create-task"
-                className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-orange-600 px-5 text-sm font-bold text-white hover:bg-orange-700"
+            <div className="relative">
+              <button
+                type="button"
+                aria-expanded={openMenu === "terkait"}
+                onClick={() => setOpenMenu((current) => (current === "terkait" ? null : "terkait"))}
+                className={relevanceSort !== "relevan" ? chipActiveClass : chipClass}
               >
-                Buat task
-              </Link>
-            </>
-          ) : (
-            <>
-              <h2 className="mt-4 font-[var(--font-manrope)] text-xl font-extrabold">Belum ada lapak yang cocok</h2>
-              <p className="mt-2 text-slate-500">Coba pilih kategori lain atau hapus filter.</p>
-            </>
-          )}
-        </div>
-      )}
+                Terkait <ChevronDown className="size-4" strokeWidth={2} />
+              </button>
+              {openMenu === "terkait" && (
+                <div className={menuClass}>
+                  {(
+                    [
+                      ["relevan", "Paling Relevan"],
+                      ["rating", "Rating Tertinggi"],
+                      ["jobs", "Tugas Terbanyak"],
+                    ] as [RelevanceSort, string][]
+                  ).map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => {
+                        setRelevanceSort(value);
+                        setOpenMenu(null);
+                        setVisibleCount(PAGE_SIZE);
+                      }}
+                      className={menuItemClass(relevanceSort === value)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
 
-      {!loading && (filtered.length > visible.length || (hasMore && filtered.length > 0)) && (
-        <div className="mt-6 flex justify-center">
-          <button
-            type="button"
-            disabled={loadingMore}
-            onClick={() => void loadMore()}
-            className="min-h-11 cursor-pointer rounded-xl border border-slate-300 bg-white px-6 text-sm font-bold text-slate-700 transition hover:border-orange-400 hover:text-orange-700 disabled:opacity-50"
-          >
-            {loadingMore ? "Memuat..." : "Muat lebih banyak"}
-          </button>
+            <div className="relative">
+              <button
+                type="button"
+                aria-expanded={openMenu === "filter"}
+                onClick={() => setOpenMenu((current) => (current === "filter" ? null : "filter"))}
+                className={activeFilterCount > 0 ? chipActiveClass : chipClass}
+              >
+                Filter <ArrowLeftRight className="size-4 rotate-90" strokeWidth={2} />
+                {activeFilterCount > 0 && (
+                  <span className="grid h-5 min-w-5 place-items-center rounded-pill bg-accent px-1 text-[12px] font-bold text-white">{activeFilterCount}</span>
+                )}
+              </button>
+              {openMenu === "filter" && (
+                <div className="absolute left-0 top-full z-20 mt-2 w-72 rounded-help border border-line bg-white p-5 shadow-card sm:left-auto sm:right-0">
+                  <p className="mb-3 text-meta font-bold text-ink">Kategori</p>
+                  <div className="flex flex-wrap gap-2">
+                    {categories.map((item) => {
+                      const selected = selectedCategories.includes(item);
+                      return (
+                        <button
+                          key={item}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => toggleCategory(item)}
+                          className={`${selected ? chipActiveClass : chipClass} min-h-9 px-3.5 text-meta`}
+                        >
+                          {item}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <label className="mt-4 flex cursor-pointer items-center gap-2.5 border-t border-divider pt-4 text-[15px] font-semibold text-ink">
+                    <input
+                      type="checkbox"
+                      checked={verifiedOnly}
+                      onChange={(event) => {
+                        setVerifiedOnly(event.target.checked);
+                        setVisibleCount(PAGE_SIZE);
+                      }}
+                      className="size-[18px] cursor-pointer rounded accent-accent"
+                    />
+                    Hanya Terverifikasi
+                  </label>
+                  {activeFilterCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategories([]);
+                        setVerifiedOnly(false);
+                        setVisibleCount(PAGE_SIZE);
+                      }}
+                      className={`${secondaryButton} mt-4 min-h-10 w-full text-meta`}
+                    >
+                      Reset filter
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <p className="text-meta text-muted" aria-live="polite">
+            {loading ? (
+              "Memuat marketplace..."
+            ) : (
+              <>
+                Menampilkan <strong className="font-bold text-ink">{visible.length}</strong> jasa dari total{" "}
+                <strong className="font-bold text-ink">{filtered.length}</strong>
+                {searchTerm && <> untuk &ldquo;{searchTerm}&rdquo;</>}
+              </>
+            )}
+          </p>
         </div>
-      )}
-    </div>
+
+        {error && (
+          <p role="alert" className="rounded-input border border-danger-line bg-danger-bg p-4 text-meta font-semibold text-danger-fg">
+            {error}
+          </p>
+        )}
+
+        {visible.length > 0 && (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+            {visible.map((listing) => (
+              <MarketplaceListingCard key={listing.id} listing={listing} />
+            ))}
+          </div>
+        )}
+
+        {!loading && !error && filtered.length === 0 && (
+          <div className="card px-6 py-16 text-center">
+            <span className="icon-box mx-auto">
+              <Store className="size-7" strokeWidth={2} />
+            </span>
+            {searchTerm ? (
+              <>
+                <h2 className="mt-5 text-[22px] font-extrabold text-ink">Tidak ada hasil untuk &ldquo;{searchTerm}&rdquo;</h2>
+                <ul className="mx-auto mt-3 max-w-sm space-y-1 text-left text-meta text-ink-2">
+                  <li>• Periksa ejaan kata pencarian.</li>
+                  <li>• Coba kata yang lebih umum, misalnya &ldquo;pipa&rdquo; atau &ldquo;listrik&rdquo;.</li>
+                  <li>• Atau buat task, supaya penyedia yang bisa membantu mengambilnya.</li>
+                </ul>
+                <Link href="/create-task" className={`${primaryButton} mt-6`}>
+                  Buat task
+                </Link>
+              </>
+            ) : (
+              <>
+                <h2 className="mt-5 text-[22px] font-extrabold text-ink">Belum ada lapak yang cocok</h2>
+                <p className="mt-2 text-ink-2">Coba pilih kategori lain atau hapus filter.</p>
+              </>
+            )}
+          </div>
+        )}
+
+        {!loading && (filtered.length > visible.length || (hasMore && filtered.length > 0)) && (
+          <div className="flex justify-center">
+            <button type="button" disabled={loadingMore} onClick={() => void loadMore()} className={`${secondaryButton} min-h-12 px-8`}>
+              {loadingMore ? "Memuat..." : "Muat lebih banyak"}
+            </button>
+          </div>
+        )}
+      </PageSection>
+    </>
   );
 }

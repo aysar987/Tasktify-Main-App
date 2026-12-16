@@ -81,7 +81,7 @@ export function ActivityList({ tab, newTaskId }: { tab?: string; newTaskId?: str
 
   return (
     <>
-      <div ref={tabBarRef} role="tablist" aria-label="Status task" className="relative flex gap-2 overflow-x-auto border-b border-slate-200">
+      <div ref={tabBarRef} role="tablist" aria-label="Status task" className="relative flex flex-wrap gap-2 rounded-help border border-line bg-white p-1.5">
         {tabs.map((tab) => (
           <button
             key={tab.value}
@@ -90,33 +90,33 @@ export function ActivityList({ tab, newTaskId }: { tab?: string; newTaskId?: str
             role="tab"
             aria-selected={active === tab.value}
             onClick={() => setActive(tab.value)}
-            className={`relative min-h-12 shrink-0 cursor-pointer px-4 text-sm font-bold transition ${active === tab.value ? "text-orange-700 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-orange-600" : "text-slate-500 hover:text-slate-900"}`}
+            className={`focus-ring inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-nav px-3.5 text-meta transition ${active === tab.value ? "bg-ink font-bold text-white" : "font-semibold text-ink-2 hover:bg-canvas hover:text-ink"}`}
           >
             {tab.label}
-            <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs">{loading ? "-" : countFor(tab.value)}</span>
+            <span className={`grid h-5 min-w-5 place-items-center rounded-pill px-1.5 text-[12px] font-bold ${active === tab.value ? "bg-white/20 text-white" : "bg-soft text-ink-2"}`}>{loading ? "-" : countFor(tab.value)}</span>
           </button>
         ))}
       </div>
-      {error && <p role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">{error}</p>}
-      <div className="mt-6 grid gap-4 xl:grid-cols-2">
+      {error && <p role="alert" className="rounded-input border border-danger-line bg-danger-bg p-4 text-meta font-semibold text-danger-fg">{error}</p>}
+      <div className="flex flex-col gap-4">
         {loading ? (
-          <p className="col-span-full py-12 text-center text-slate-500">Memuat aktivitas...</p>
+          <p className="col-span-full py-12 text-center text-muted">Memuat aktivitas...</p>
         ) : ordered.length ? (
           ordered.map((task) => <TaskCard key={task.id} task={task} highlighted={task.id === newTaskId} />)
         ) : (
-          <div className="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-            <h2 className="font-[var(--font-manrope)] text-xl font-extrabold">Belum ada task {activeTab.empty}</h2>
+          <div className="card px-6 py-16 text-center">
+            <h2 className="text-[22px] font-extrabold text-ink">Belum ada task {activeTab.empty}</h2>
             {suggestion ? (
               <>
-                <p className="mt-2 text-slate-500">
+                <p className="mt-2 text-ink-2">
                   {suggestion.value === "waiting" ? `Task baru kamu ada di ${suggestion.label}.` : `Task kamu ada di ${suggestion.label}.`}
                 </p>
-                <button type="button" onClick={() => setActive(suggestion.value)} className={`${secondaryButton} mt-5 rounded-full`}>
+                <button type="button" onClick={() => setActive(suggestion.value)} className={`${secondaryButton} mt-5`}>
                   Lihat {suggestion.label}
                 </button>
               </>
             ) : (
-              <p className="mt-2 text-slate-500">Task pada status ini akan muncul secara otomatis.</p>
+              <p className="mt-2 text-ink-2">Task pada status ini akan muncul secara otomatis.</p>
             )}
           </div>
         )}

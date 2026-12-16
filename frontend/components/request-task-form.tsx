@@ -10,7 +10,7 @@ import { TASK_LIMITS, charCount, nowForPicker, taskLabel, validateTaskField } fr
 import { rupiah } from "@/lib/format";
 import { midtransClientKey, midtransSnapScriptUrl } from "@/lib/midtrans";
 import type { PaymentMethod } from "@/types";
-import { FieldLabelText, RequiredNote, inputClass, primaryButton, secondaryButton } from "./ui";
+import { FieldLabelText, RequiredNote, inputClass, neutralButton, primaryButton, secondaryButton } from "./ui";
 
 type TaskFields = { title: string; location: string; budget: string; schedule: string; note: string };
 const initialFields: TaskFields = { title: "", location: "", budget: "", schedule: "", note: "" };
@@ -19,6 +19,44 @@ const PAYMENT_STEP = 8;
 const TOTAL_STEPS = PAYMENT_STEP;
 /** Step that holds each field, for showing a server-side error where it belongs. */
 const FIELD_STEPS: Record<string, number> = { title: 1, location: 2, budget: 3, schedule: 4, note: 5, image: 6, method: PAYMENT_STEP };
+/** Step names for the progress row, in step order. */
+const STEP_NAMES = [
+  taskLabel("title").label,
+  taskLabel("location").label,
+  taskLabel("budget").label,
+  taskLabel("schedule").label,
+  taskLabel("note").label,
+  taskLabel("image").label,
+  "Ringkasan pesanan",
+  "Metode pembayaran",
+];
+/** Field each input step fills, to keep "Lanjut" inactive until it has a value. */
+const STEP_FIELDS: Partial<Record<number, keyof TaskFields>> = { 1: "title", 2: "location", 3: "budget", 4: "schedule", 5: "note" };
+
+/** Shared look of the task and order wizard cards. */
+export const wizardCard = "card-form flex flex-col gap-6 px-5 pb-7 pt-7 sm:px-10 sm:pb-8 sm:pt-9";
+
+/** "Langkah X dari N · nama" + "Berikutnya: …" and a segmented bar, one segment per step. */
+export function StepProgress({ step, names }: { step: number; names: readonly string[] }) {
+  const total = names.length;
+  const next = names[step];
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <p className="text-[15px] font-bold text-ink">
+          Langkah {step} dari {total}
+          <span className="font-medium text-muted"> · {names[step - 1]}</span>
+        </p>
+        {next && <p className="text-meta text-muted">Berikutnya: {next}</p>}
+      </div>
+      <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }} aria-hidden="true">
+        {names.map((name, index) => (
+          <span key={name} className={`h-1.5 rounded-pill transition-colors duration-300 ${index < step ? "bg-accent" : "bg-progress-idle"}`} />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function formatSchedule(value: string) {
   return new Intl.DateTimeFormat("id-ID", { dateStyle: "full", timeStyle: "short" }).format(new Date(value));
@@ -154,6 +192,9 @@ export function RequestTaskForm({ providerId }: { providerId?: string }) {
 
   // Steps 1-6 show their error under the field; review and payment below the step.
   const fieldError = step <= 6 ? error : "";
+  // "Lanjut" looks inactive until the step's required field has a value; a click still shows why.
+  const stepField = STEP_FIELDS[step];
+  const stepIncomplete = Boolean(stepField && !fields[stepField].trim());
   const fieldProps = (name: keyof TaskFields) => ({
     name,
     value: fields[name],
@@ -162,22 +203,12 @@ export function RequestTaskForm({ providerId }: { providerId?: string }) {
   });
 
   return (
-    <form onSubmit={submit} className="pb-20">
+    <form onSubmit={submit} className="flex flex-col gap-7">
       <Script src={midtransSnapScriptUrl} data-client-key={midtransClientKey} strategy="afterInteractive" />
-      <div className="mx-auto max-w-3xl">
-        <div className="mb-5 flex items-center justify-between text-sm font-bold text-blue-50">
-          <span>Langkah {step} dari {TOTAL_STEPS}</span>
-          <div className="flex gap-2">
-            {Array.from({ length: TOTAL_STEPS }, (_, index) => index + 1).map((item) => (
-              <span
-                key={item}
-                className={`size-2.5 rounded-full transition-all duration-300 ${item === step ? "scale-125 bg-white" : item < step ? "bg-sky-200" : "bg-white/35"}`}
-              />
-            ))}
-          </div>
-        </div>
-        <div className="overflow-hidden rounded-[24px] border border-white/70 bg-white p-5 shadow-2xl shadow-slate-950/20 md:p-8">
-          <RequiredNote className="mb-4" />
+      <StepProgress step={step} names={STEP_NAMES} />
+      <div>
+        <div className={`${wizardCard} overflow-hidden`}>
+          <RequiredNote />
           <div key={step} className={direction === "forward" ? "wizard-slide-forward" : "wizard-slide-backward"}>
             <div className="flex flex-col">
               <fieldset className="flex-1">
@@ -214,15 +245,15 @@ export function RequestTaskForm({ providerId }: { providerId?: string }) {
                 {step === 6 && (
                   <StepField {...taskLabel("image")} helper="Bantu penyedia memahami kondisi pekerjaan lewat foto." error={fieldError}>
                     <span className="mt-2 flex items-center gap-4">
-                      <span className="relative flex h-24 w-36 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50">
+                      <span className="relative flex h-24 w-36 shrink-0 items-center justify-center overflow-hidden rounded-input border-[1.5px] border-dashed border-field bg-image-empty">
                         {imagePreview ? (
                           <Image src={imagePreview} alt="" fill className="object-cover" unoptimized />
                         ) : (
-                          <ImagePlus className="size-6 text-slate-400" />
+                          <ImagePlus className="size-6 text-muted" />
                         )}
                       </span>
                       <span className="flex flex-col gap-2">
-                        <span className="relative inline-flex w-fit cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 hover:border-slate-400">
+                        <span className={`${secondaryButton} relative w-fit focus-within:ring-4 focus-within:ring-focus`}>
                           Pilih foto
                           <input
                             name="image"
@@ -232,32 +263,32 @@ export function RequestTaskForm({ providerId }: { providerId?: string }) {
                             className="absolute inset-0 cursor-pointer opacity-0"
                           />
                         </span>
-                        <span className="text-xs font-normal text-slate-500">JPG, PNG, atau WebP. Maksimal 5 MB.</span>
+                        <span className="text-small font-normal text-muted">JPG, PNG, atau WebP. Maksimal 5 MB.</span>
                       </span>
                     </span>
                   </StepField>
                 )}
                 {step === REVIEW_STEP && (
                   <section aria-labelledby="task-review-title">
-                    <h2 id="task-review-title" className="mb-1 font-[var(--font-manrope)] text-2xl font-extrabold text-slate-950">
+                    <h2 id="task-review-title" className="mb-1 text-[26px] font-extrabold tracking-[-0.02em] text-ink">
                       Ringkasan pesanan
                     </h2>
-                    <p className="mb-4 text-sm font-normal text-slate-500">Periksa kembali task Anda sebelum memilih pembayaran.</p>
+                    <p className="mb-5 text-[15px] font-normal text-muted">Periksa kembali task Anda sebelum memilih pembayaran.</p>
                     {imagePreview && (
-                      <span className="relative mb-4 block h-40 w-full overflow-hidden rounded-2xl border border-slate-200">
+                      <span className="relative mb-4 block h-40 w-full overflow-hidden rounded-card border border-line">
                         <Image src={imagePreview} alt="Foto task" fill className="object-cover" unoptimized />
                       </span>
                     )}
-                    <dl className="divide-y divide-slate-100 rounded-2xl border border-slate-200 text-sm">
+                    <dl className="divide-y divide-divider overflow-hidden rounded-help border border-line text-[15px]">
                       <ReviewRow label="Nama task" value={fields.title.trim()} onEdit={() => editStep(1)} />
                       <ReviewRow label="Lokasi" value={fields.location.trim()} onEdit={() => editStep(2)} />
                       <ReviewRow label="Jadwal" value={fields.schedule ? formatSchedule(fields.schedule) : "-"} onEdit={() => editStep(4)} />
                       <ReviewRow label="Catatan" value={fields.note.trim()} onEdit={() => editStep(5)} />
                       <ReviewRow label="Foto" value={image ? image.name : "Tidak ada foto"} onEdit={() => editStep(6)} />
                       <ReviewRow label="Subtotal" value={rupiah(budget)} onEdit={() => editStep(3)} />
-                      <div className="flex items-center justify-between gap-3 rounded-b-2xl bg-slate-50 px-4 py-4">
-                        <dt className="font-bold text-slate-950">Total</dt>
-                        <dd className="text-lg font-extrabold text-slate-950">{rupiah(budget)}</dd>
+                      <div className="flex items-center justify-between gap-3 bg-canvas px-5 py-4">
+                        <dt className="font-bold text-ink">Total</dt>
+                        <dd className="text-[20px] font-extrabold text-ink">{rupiah(budget)}</dd>
                       </div>
                     </dl>
                   </section>
@@ -265,11 +296,11 @@ export function RequestTaskForm({ providerId }: { providerId?: string }) {
                 {step === PAYMENT_STEP && (
                   <>
                     <PaymentOptions method={method} setMethod={setMethod} />
-                    <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-4">
-                      <span className="text-sm font-bold text-slate-950">Total pembayaran</span>
-                      <strong className="text-lg font-extrabold text-slate-950">{rupiah(budget)}</strong>
+                    <div className="mt-5 flex items-center justify-between gap-3 rounded-help bg-canvas px-5 py-4">
+                      <span className="text-[15px] font-bold text-ink">Total pembayaran</span>
+                      <strong className="text-[20px] font-extrabold text-ink">{rupiah(budget)}</strong>
                     </div>
-                    <p className="mt-3 text-xs font-normal leading-5 text-slate-500">
+                    <p className="mt-3 text-small font-normal text-muted">
                       {method === "online"
                         ? "Setelah dikirim, Anda akan diarahkan ke halaman pembayaran. Dana ditahan platform dan dicairkan saat task selesai."
                         : "Task langsung dipublikasikan ke penyedia. Pembayaran dilakukan tunai saat bertemu."}
@@ -277,10 +308,10 @@ export function RequestTaskForm({ providerId }: { providerId?: string }) {
                   </>
                 )}
               </fieldset>
-              {error && !fieldError && <p role="alert" className="mt-4 text-sm font-semibold text-red-700">{error}</p>}
-              <div className="mt-8 flex items-center justify-between gap-3 border-t border-slate-200 pt-5">
+              {error && !fieldError && <p role="alert" className="mt-4 text-small font-semibold text-required">{error}</p>}
+              <div className="mt-6 flex items-center justify-between gap-3 border-t border-divider pt-6">
                 {step > 1 ? (
-                  <button type="button" onClick={previous} className={`${secondaryButton} rounded-full`}>
+                  <button type="button" onClick={previous} className={`${neutralButton} min-h-[52px] px-6`}>
                     Kembali
                   </button>
                 ) : (
@@ -290,7 +321,8 @@ export function RequestTaskForm({ providerId }: { providerId?: string }) {
                   <button
                     type="button"
                     onClick={next}
-                    className={`${primaryButton} rounded-full disabled:bg-slate-300 disabled:text-slate-500 sm:min-w-36`}
+                    aria-disabled={stepIncomplete || undefined}
+                    className={`${primaryButton} min-h-[52px] px-10 text-base`}
                   >
                     Lanjut
                   </button>
@@ -298,7 +330,7 @@ export function RequestTaskForm({ providerId }: { providerId?: string }) {
                   <button
                     type="submit"
                     disabled={loading}
-                    className={`${primaryButton} rounded-full disabled:bg-slate-300 disabled:text-slate-500 sm:min-w-36`}
+                    className={`${primaryButton} min-h-[52px] px-10 text-base`}
                   >
                     {loading && <LoaderCircle className="size-5 animate-spin" />}
                     Kirim
@@ -315,15 +347,15 @@ export function RequestTaskForm({ providerId }: { providerId?: string }) {
 
 function ReviewRow({ label, value, onEdit }: { label: string; value: string; onEdit: () => void }) {
   return (
-    <div className="flex items-start justify-between gap-4 px-4 py-3">
-      <dt className="shrink-0 font-normal text-slate-500">{label}</dt>
+    <div className="flex items-start justify-between gap-4 px-5 py-3.5">
+      <dt className="shrink-0 font-normal text-muted">{label}</dt>
       <dd className="flex min-w-0 items-start gap-3 text-right">
-        <span className="min-w-0 break-words font-semibold text-slate-950">{value}</span>
+        <span className="min-w-0 break-words font-semibold text-ink">{value}</span>
         <button
           type="button"
           onClick={onEdit}
           aria-label={`Ubah ${label.toLowerCase()}`}
-          className="shrink-0 cursor-pointer text-xs font-bold text-orange-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-200"
+          className="focus-ring shrink-0 cursor-pointer rounded text-meta font-bold text-link hover:text-link-hover hover:underline"
         >
           Ubah
         </button>
@@ -350,24 +382,22 @@ export function StepField({
   children: React.ReactNode;
 }) {
   return (
-    <label className="block text-sm font-bold text-slate-700">
+    <label className="block text-base font-bold text-ink">
       <FieldLabelText label={label} required={required} />
       {children}
-      {(error || counter) && (
+      {(error || helper || counter) && (
         <span className="mt-2 flex items-start justify-between gap-3">
-          {error ? (
-            <span role="alert" className="text-sm font-semibold text-red-700">{error}</span>
-          ) : (
-            <span />
-          )}
+          <span className="flex min-w-0 flex-col gap-1">
+            {error && <span role="alert" className="text-small font-semibold text-required">{error}</span>}
+            {helper && <span className="text-small font-normal text-muted">{helper}</span>}
+          </span>
           {counter && (
-            <span className={`shrink-0 text-xs font-normal tabular-nums ${counter.count > counter.max ? "text-red-700" : "text-slate-500"}`}>
+            <span className={`shrink-0 text-small font-normal tabular-nums ${counter.count > counter.max ? "text-required" : "text-muted"}`}>
               {counter.count}/{counter.max}
             </span>
           )}
         </span>
       )}
-      {helper && <span className="mt-2 block text-xs font-normal leading-5 text-slate-500">{helper}</span>}
     </label>
   );
 }
@@ -375,30 +405,30 @@ export function StepField({
 export function PaymentOptions({ method, setMethod }: { method: PaymentMethod; setMethod: (method: PaymentMethod) => void }) {
   return (
     <fieldset className="space-y-3">
-      <legend className="mb-3 font-[var(--font-manrope)] text-2xl font-extrabold text-slate-950">Metode pembayaran</legend>
+      <legend className="mb-4 text-[26px] font-extrabold tracking-[-0.02em] text-ink">Metode pembayaran</legend>
       <div className="grid gap-3 sm:grid-cols-2">
         <button
           type="button"
           onClick={() => setMethod("online")}
           aria-pressed={method === "online"}
-          className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition ${method === "online" ? "border-orange-600 bg-orange-50 ring-4 ring-orange-100" : "border-slate-300 bg-white hover:border-slate-400"}`}
+          className={`focus-ring flex cursor-pointer items-center gap-3.5 rounded-input border-[1.5px] p-4 text-left transition ${method === "online" ? "border-accent bg-tint" : "border-field bg-white hover:border-muted"}`}
         >
-          <CreditCard className="size-5 shrink-0 text-orange-600" />
+          <CreditCard className="size-6 shrink-0 text-accent" strokeWidth={2} />
           <span>
-            <strong className="block text-sm">Bayar online</strong>
-            <span className="mt-0.5 block text-xs font-normal text-slate-500">Ditahan platform, dicairkan saat task selesai</span>
+            <strong className="block text-[15px] text-ink">Bayar online</strong>
+            <span className="mt-0.5 block text-small font-normal text-muted">Ditahan platform, dicairkan saat task selesai</span>
           </span>
         </button>
         <button
           type="button"
           onClick={() => setMethod("cash")}
           aria-pressed={method === "cash"}
-          className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition ${method === "cash" ? "border-orange-600 bg-orange-50 ring-4 ring-orange-100" : "border-slate-300 bg-white hover:border-slate-400"}`}
+          className={`focus-ring flex cursor-pointer items-center gap-3.5 rounded-input border-[1.5px] p-4 text-left transition ${method === "cash" ? "border-accent bg-tint" : "border-field bg-white hover:border-muted"}`}
         >
-          <Banknote className="size-5 shrink-0 text-orange-600" />
+          <Banknote className="size-6 shrink-0 text-accent" strokeWidth={2} />
           <span>
-            <strong className="block text-sm">Bayar tunai</strong>
-            <span className="mt-0.5 block text-xs font-normal text-slate-500">Dibayar langsung saat bertemu</span>
+            <strong className="block text-[15px] text-ink">Bayar tunai</strong>
+            <span className="mt-0.5 block text-small font-normal text-muted">Dibayar langsung saat bertemu</span>
           </span>
         </button>
       </div>

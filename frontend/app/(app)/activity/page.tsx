@@ -9,5 +9,5 @@ export default async function ActivityPage({
   searchParams: Promise<{ tab?: string; new?: string }>;
 }) {
   const { tab, new: newTaskId } = await searchParams;
-  return <><PageHeader eyebrow="Aktivitas" title="Kelola seluruh task" description="Pantau pekerjaan berjalan, jadwal mendatang, dan riwayat task Anda." action={<Link href="/create-task" className={primaryButton}><Plus className="size-5" /> Task baru</Link>} /><ActivityList key={`${tab ?? ""}-${newTaskId ?? ""}`} tab={tab} newTaskId={newTaskId} /></>;
+  return <><PageHeader title="Kelola seluruh task" action={<Link href="/create-task" className={primaryButton}><Plus className="size-5" /> Task baru</Link>} /><ActivityList key={`${tab ?? ""}-${newTaskId ?? ""}`} tab={tab} newTaskId={newTaskId} /></>;
 }

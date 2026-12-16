@@ -18,11 +18,11 @@ export function TaskEndedNotice({ task, perspective }: { task: Task; perspective
   if (task.status === "rejected") {
     const who = perspective === "provider" ? "Anda" : task.provider?.name ?? "Penyedia";
     return (
-      <section role="status" className="rounded-2xl border border-red-200 bg-red-50 p-6">
-        <h2 className="flex items-center gap-2 font-extrabold text-red-800">
+      <section role="status" className="rounded-card border border-danger-line bg-danger-bg p-6">
+        <h2 className="flex items-center gap-2 text-card-title font-extrabold text-danger-fg">
           <XCircle className="size-5" /> Task ditolak penyedia
         </h2>
-        <p className="mt-2 text-sm leading-6 text-slate-700">
+        <p className="mt-2 text-meta leading-6 text-ink-2">
           {who} menolak task ini{when}.
         </p>
         {perspective === "client" && (
@@ -37,12 +37,12 @@ export function TaskEndedNotice({ task, perspective }: { task: Task; perspective
   let sentence = `Task ini dibatalkan${when}.`;
   if (!task.provider) sentence = perspective === "client" ? `Anda membatalkan task ini${when}.` : `Task ini dibatalkan oleh klien${when}.`;
   return (
-    <section role="status" className="rounded-2xl border border-red-200 bg-red-50 p-6">
-      <h2 className="flex items-center gap-2 font-extrabold text-red-800">
+    <section role="status" className="rounded-card border border-danger-line bg-danger-bg p-6">
+      <h2 className="flex items-center gap-2 text-card-title font-extrabold text-danger-fg">
         <Ban className="size-5" /> Task dibatalkan
       </h2>
-      <p className="mt-2 text-sm leading-6 text-slate-700">{sentence}</p>
-      <p className="mt-1 text-sm leading-6 text-slate-600">Task ini tidak aktif lagi dan tidak bisa diambil atau dikerjakan.</p>
+      <p className="mt-2 text-meta leading-6 text-ink-2">{sentence}</p>
+      <p className="mt-1 text-meta leading-6 text-ink-2">Task ini tidak aktif lagi dan tidak bisa diambil atau dikerjakan.</p>
     </section>
   );
 }

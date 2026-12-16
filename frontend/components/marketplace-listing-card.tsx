@@ -1,41 +1,39 @@
-import { BriefcaseBusiness, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { rupiah } from "@/lib/format";
 import type { MarketplaceListing } from "@/types";
 import { RatingBadge } from "@/components/rating-badge";
 
+/** Lapak card used on Beranda and /market. The whole card is one link. */
 export function MarketplaceListingCard({ listing }: { listing: MarketplaceListing }) {
   return (
-    <div className="group flex h-full flex-col overflow-hidden rounded-[24px] border border-blue-200 bg-white shadow-sm card-hover hover:border-blue-400">
-      <Link href={`/market/${listing.id}`} className="flex flex-1 flex-col">
-        <div className="relative flex h-[150px] items-center justify-center overflow-hidden bg-gradient-to-br from-sky-300 via-blue-500 to-indigo-800">
-          {listing.imageUrl ? (
-            <Image unoptimized src={listing.imageUrl} alt="" fill className="object-cover" />
-          ) : (
-            <>
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.34),transparent_36%)]" />
-              <BriefcaseBusiness className="relative size-16 text-white/90 transition duration-300 group-hover:scale-110" strokeWidth={1.35} />
-            </>
-          )}
-        </div>
-        <div className="flex flex-1 flex-col p-3">
-          <div className="flex items-center justify-between gap-3">
-            <h3 className="truncate font-[var(--font-manrope)] text-lg font-extrabold text-slate-950 group-hover:text-blue-700">
-              {listing.name}
-            </h3>
-            <RatingBadge rating={listing.rating} reviewCount={listing.reviewCount} />
+    <Link
+      href={`/market/${listing.id}`}
+      className="card-hover focus-ring card group flex h-full flex-col overflow-hidden transition hover:border-field"
+    >
+      <div className="relative aspect-[16/10] overflow-hidden bg-image-empty">
+        {listing.imageUrl && <Image unoptimized src={listing.imageUrl} alt="" fill className="object-cover" />}
+      </div>
+      <div className="flex flex-1 flex-col gap-3.5 px-5 pb-5 pt-[18px]">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="truncate text-card-title text-ink group-hover:text-link">{listing.name}</h3>
+            <p className="truncate text-meta text-muted">{listing.category}</p>
           </div>
-          <p className="truncate text-sm text-slate-500">{listing.category}</p>
-          <div className="mt-2 flex items-end justify-between gap-3 border-t border-slate-100 pt-2">
-            <div>
-              <span className="block text-xs text-slate-500">Mulai dari</span>
-              <strong className="text-base font-extrabold text-slate-950">{rupiah(listing.priceFrom)}</strong>
-            </div>
-            <span className="flex items-center gap-1 text-xs text-slate-500"><MapPin className="size-3.5" />{listing.location}</span>
-          </div>
+          <RatingBadge rating={listing.rating} reviewCount={listing.reviewCount} />
         </div>
-      </Link>
-    </div>
+        <div className="mt-auto flex items-end justify-between gap-3 border-t border-divider pt-3.5">
+          <div>
+            <span className="block text-[12px] leading-4 text-muted">Mulai dari</span>
+            <strong className="text-[18px] font-extrabold leading-6 text-ink">{rupiah(listing.priceFrom)}</strong>
+          </div>
+          <span className="flex min-w-0 items-center gap-1 text-small text-muted">
+            <MapPin className="size-[15px] shrink-0" strokeWidth={2} />
+            <span className="truncate">{listing.location}</span>
+          </span>
+        </div>
+      </div>
+    </Link>
   );
 }

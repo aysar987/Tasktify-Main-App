@@ -28,48 +28,48 @@ export default function ProviderDetailPage() {
 
   if (error)
     return (
-      <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 font-semibold text-red-700">
+      <div role="alert" className="rounded-card bg-danger-bg p-6 font-semibold text-danger-fg">
         {error}
       </div>
     );
-  if (!provider) return <p className="py-16 text-center text-slate-500">Memuat profil penyedia...</p>;
+  if (!provider) return <p className="py-16 text-center text-muted">Memuat profil penyedia...</p>;
 
   return (
     <>
-      <PageHeader eyebrow="Penyedia" title={provider.name} description={provider.title} backHref="/market" />
-      <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
-        <div className="space-y-6">
-          <section className="rounded-2xl border border-slate-200 bg-white p-6">
+      <PageHeader title={provider.name} size="detail" backHref="/market" />
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="flex min-w-0 flex-col gap-6">
+          <section className="card p-6 sm:p-7">
             <div className="flex items-center gap-4">
-              <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-slate-900 text-xl font-bold text-white">{provider.initials}</span>
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <h2 className="font-[var(--font-manrope)] text-xl font-extrabold">{provider.name}</h2>
-                  {provider.verified && <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">Akun terverifikasi</span>}
+              <span className="grid size-16 shrink-0 place-items-center rounded-full bg-ink text-xl font-bold text-white">{provider.initials}</span>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-[20px] font-extrabold text-ink">{provider.name}</h2>
+                  {provider.verified && <span className="badge bg-success-bg text-success-fg">Akun terverifikasi</span>}
                 </div>
-                <p className="mt-1 text-slate-500">{provider.title}</p>
+                <p className="mt-1 text-[15px] text-muted">{provider.title}</p>
               </div>
             </div>
-            <div className="mt-6 flex flex-wrap items-center gap-5 border-y border-slate-100 py-4 text-sm">
+            <div className="mt-6 flex flex-wrap items-center gap-5 border-y border-divider py-4 text-[15px]">
               <RatingBadge rating={provider.rating} reviewCount={provider.reviewCount} />
-              <span className="flex items-center gap-1.5 text-slate-500">
-                <MapPin className="size-4" />
+              <span className="flex items-center gap-1.5 text-ink-2">
+                <MapPin className="size-5 text-accent" strokeWidth={2} />
                 {provider.location}
               </span>
             </div>
-            {provider.bio && <p className="mt-4 leading-7 text-slate-600">{provider.bio}</p>}
+            {provider.bio && <p className="mt-4 text-body text-ink-2">{provider.bio}</p>}
           </section>
-          <section>
-            <h2 className="mb-4 font-[var(--font-manrope)] text-xl font-extrabold">Ulasan ({ratings.length})</h2>
+          <section className="flex flex-col gap-4">
+            <h2 className="text-[20px] font-extrabold text-ink">Ulasan ({ratings.length})</h2>
             <ProviderReviews ratings={ratings} />
           </section>
         </div>
-        <aside className="h-fit space-y-4 rounded-2xl border border-orange-200 bg-orange-50 p-6 xl:sticky xl:top-28">
+        <aside className="card flex flex-col gap-4 p-6 lg:sticky lg:top-6">
           <div>
-            <span className="block text-xs text-slate-500">Mulai dari</span>
-            <strong className="text-lg text-slate-950">{rupiah(provider.priceFrom)}</strong>
+            <span className="block text-meta text-muted">Mulai dari</span>
+            <strong className="mt-1 block text-[28px] font-extrabold leading-tight text-ink">{rupiah(provider.priceFrom)}</strong>
           </div>
-          <Link href={`/create-task?provider=${provider.id}`} className={`${primaryButton} w-full`}>
+          <Link href={`/create-task?provider=${provider.id}`} className={`${primaryButton} min-h-[52px] w-full text-base`}>
             Pilih penyedia ini
           </Link>
         </aside>

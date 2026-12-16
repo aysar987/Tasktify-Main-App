@@ -106,40 +106,40 @@ export function UsernameField({
         aria-describedby="username-status username-help"
         className={inputClassName}
       />
-      <span id="username-status" aria-live="polite" className="mt-2 block text-sm font-semibold">
+      <span id="username-status" aria-live="polite" className="mt-2 block text-small font-semibold">
         {status === "checking" && (
-          <span className="flex items-center gap-1.5 font-normal text-slate-500">
+          <span className="flex items-center gap-1.5 font-normal text-muted">
             <LoaderCircle className="size-4 animate-spin" /> Memeriksa username...
           </span>
         )}
         {status === "available" && !serverError && (
-          <span className="flex items-center gap-1.5 text-emerald-700">
+          <span className="flex items-center gap-1.5 text-success-fg">
             <Check className="size-4" /> Username tersedia
           </span>
         )}
         {(status === "taken" || serverError === USERNAME_TAKEN_MESSAGE) && (
-          <span className="flex items-center gap-1.5 text-red-700">
+          <span className="flex items-center gap-1.5 text-danger-fg">
             <X className="size-4" /> Username sudah dipakai
           </span>
         )}
-        {shownError && shownError !== USERNAME_TAKEN_MESSAGE && <span className="block text-red-700">{shownError}</span>}
+        {shownError && shownError !== USERNAME_TAKEN_MESSAGE && <span className="block text-required">{shownError}</span>}
       </span>
       {suggestions.length > 0 && status !== "available" && (
         <span className="mt-2 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-normal text-slate-500">Coba:</span>
+          <span className="text-small font-normal text-muted">Coba:</span>
           {suggestions.map((suggestion) => (
             <button
               key={suggestion}
               type="button"
               onClick={() => onChange(suggestion)}
-              className="cursor-pointer rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-bold text-slate-700 hover:border-orange-400 hover:text-orange-700"
+              className="chip min-h-8 px-3 text-small"
             >
               @{suggestion}
             </button>
           ))}
         </span>
       )}
-      <span id="username-help" className="mt-2 block text-xs font-normal leading-5 text-slate-500">
+      <span id="username-help" className="mt-2 block text-small font-normal leading-5 text-muted">
         {USERNAME_HELP}
       </span>
     </>

@@ -7,7 +7,7 @@ import { isConnectionError, userErrorMessage } from "@/lib/errors";
 import { rupiah } from "@/lib/format";
 import type { Payment, Rating, TaskStatus } from "@/types";
 import { Toast, useToast } from "./toast";
-import { inputClass, primaryButton, secondaryButton } from "./ui";
+import { dangerButton, inputClass, neutralButton, outlineButton, primaryButton } from "./ui";
 
 const SUPPORT_EMAIL = "admin@tasktify.id";
 const PAID_STATUSES = ["settlement", "capture", "released"];
@@ -239,7 +239,7 @@ export function TaskActions({
       type="button"
       disabled={busy}
       onClick={() => setCancelSheetOpen(true)}
-      className={`${secondaryButton} w-full border-red-200 text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50`}
+      className={`${dangerButton} w-full`}
     >
       {icon("cancel", Ban)} Batalkan task
     </button>
@@ -251,7 +251,7 @@ export function TaskActions({
       // The assigned provider opens the chat from the "Pemberi task" card.
       if (!providerId || perspective === "provider") return null;
       return (
-        <a href={chatHref} className={`${secondaryButton} w-full`}>
+        <a href={chatHref} className={`${outlineButton} w-full`}>
           <MessageSquareText className="size-5" /> Lihat percakapan
         </a>
       );
@@ -273,7 +273,7 @@ export function TaskActions({
               type="button"
               disabled={busy}
               onClick={() => void run("reject", () => transitionTask(taskId, "reject"))}
-              className={`${secondaryButton} w-full border-red-200 text-red-700 disabled:cursor-not-allowed disabled:opacity-50`}
+              className={`${dangerButton} w-full`}
             >
               {icon("reject", X)} Tolak task
             </button>
@@ -306,12 +306,12 @@ export function TaskActions({
               {icon("complete", Check)} Tandai selesai
             </button>
             {onlineUnpaid && (
-              <p id="finish-blocked-reason" className="text-sm leading-6 text-slate-600">
+              <p id="finish-blocked-reason" className="text-meta leading-6 text-ink-2">
                 Pembayaran online dari klien belum lunas. Task bisa ditandai selesai setelah pembayaran dikonfirmasi.
               </p>
             )}
             {hint && (
-              <p id="finish-hint" role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-800">
+              <p id="finish-hint" role="status" className="rounded-input border border-warn-bg bg-warn-bg p-3 text-meta font-semibold text-warn-fg">
                 {hint}
               </p>
             )}
@@ -319,11 +319,11 @@ export function TaskActions({
         );
       if (status === "pending_confirmation")
         return (
-          <section role="status" className="rounded-xl border border-teal-200 bg-teal-50 p-4">
-            <p className="flex items-center gap-2 text-sm font-bold text-teal-900">
+          <section role="status" className="rounded-input bg-tint p-4">
+            <p className="flex items-center gap-2 text-[15px] font-bold text-link">
               <Clock className="size-4" /> Menunggu konfirmasi klien
             </p>
-            <p className="mt-2 text-sm leading-6 text-slate-700">
+            <p className="mt-2 text-meta leading-6 text-ink-2">
               Klien sedang memeriksa hasil pekerjaan.
               {payment?.method === "online" && " Pembayaran dicairkan setelah klien mengonfirmasi."}
               {deadline && ` Jika tidak ada respons, task otomatis selesai pada ${dateTimeFormat.format(new Date(deadline))}.`}
@@ -338,11 +338,11 @@ export function TaskActions({
     if (status === "pending_confirmation")
       return (
         <div className="grid gap-3">
-          <section role="status" className="rounded-xl border border-teal-200 bg-teal-50 p-4">
-            <p className="flex items-center gap-2 text-sm font-bold text-teal-900">
+          <section role="status" className="rounded-input bg-tint p-4">
+            <p className="flex items-center gap-2 text-[15px] font-bold text-link">
               <Check className="size-4" /> Penyedia menandai task ini selesai
             </p>
-            <p className="mt-2 text-sm leading-6 text-slate-700">
+            <p className="mt-2 text-meta leading-6 text-ink-2">
               Periksa hasil pekerjaannya.{" "}
               {payment?.method === "cash" && payment.cashConfirmedAt
                 ? `Penyedia juga mencatat pembayaran tunai ${rupiah(payment.amount)} sudah diterima. `
@@ -359,12 +359,12 @@ export function TaskActions({
             type="button"
             disabled={busy}
             onClick={() => setReopenSheetOpen(true)}
-            className={`${secondaryButton} w-full disabled:cursor-not-allowed disabled:opacity-50`}
+            className={`${outlineButton} w-full`}
           >
             {icon("reopen", RotateCcw)} Belum selesai
           </button>
           {providerId && (
-            <a href={chatHref} className={`${secondaryButton} w-full`}>
+            <a href={chatHref} className={`${outlineButton} w-full`}>
               <MessageSquareText className="size-5" /> Hubungi penyedia
             </a>
           )}
@@ -373,21 +373,21 @@ export function TaskActions({
 
     // Client: after the provider finished a cash task, show what was confirmed and how to dispute it.
     const cashConfirmedNotice = status === "history" && payment?.method === "cash" && payment.cashConfirmedAt && (
-      <section className="rounded-xl border border-slate-200 bg-white p-4">
-        <p className="flex items-center gap-2 text-sm font-bold text-slate-900">
-          <Banknote className="size-4 text-emerald-600" /> Selesai dan dibayar tunai
+      <section className="card p-6">
+        <p className="flex items-center gap-2 text-meta font-bold text-ink">
+          <Banknote className="size-4 text-success-fg" /> Selesai dan dibayar tunai
         </p>
-        <p className="mt-2 text-sm leading-6 text-slate-600">
+        <p className="mt-2 text-meta leading-6 text-ink-2">
           Penyedia menandai task ini selesai dan pembayaran tunai {rupiah(payment.amount)} diterima pada{" "}
           {dateTimeFormat.format(new Date(payment.cashConfirmedAt))}.
         </p>
         <a
           href={reportMailto(taskId, task?.title, payment.amount)}
-          className="mt-3 inline-flex min-h-10 items-center gap-2 text-sm font-bold text-red-700 hover:underline"
+          className="mt-3 inline-flex min-h-10 items-center gap-2 text-meta font-bold text-danger-fg hover:underline"
         >
           <Flag className="size-4" /> Laporkan masalah
         </a>
-        <p className="text-xs leading-5 text-slate-500">Gunakan jika Anda belum membayar atau pekerjaan belum selesai.</p>
+        <p className="text-xs leading-5 text-muted">Gunakan jika Anda belum membayar atau pekerjaan belum selesai.</p>
       </section>
     );
 
@@ -395,29 +395,29 @@ export function TaskActions({
       return (
         <div className="grid gap-3">
           {cashConfirmedNotice}
-          <a href={chatHref} className={`${secondaryButton} w-full`}>
+          <a href={chatHref} className={`${outlineButton} w-full`}>
             <MessageSquareText className="size-5" /> Hubungi penyedia
           </a>
           {existingRating ? (
-            <div className="rounded-xl border border-slate-200 bg-white p-4">
-              <p className="text-sm font-bold text-slate-700">Rating Anda</p>
+            <div className="card p-6">
+              <p className="text-meta font-bold text-ink-2">Rating Anda</p>
               <div className="mt-2 flex items-center gap-1" aria-label={`Rating ${existingRating.score} dari 5`}>
                 {Array.from({ length: 5 }, (_, index) => (
-                  <Star key={index} className={`size-4 ${index < existingRating.score ? "fill-amber-400 text-amber-400" : "text-slate-300"}`} />
+                  <Star key={index} className={`size-4 ${index < existingRating.score ? "fill-star text-star" : "text-field"}`} />
                 ))}
               </div>
-              {existingRating.review && <p className="mt-2 text-sm leading-6 text-slate-600">{existingRating.review}</p>}
+              {existingRating.review && <p className="mt-2 text-meta leading-6 text-ink-2">{existingRating.review}</p>}
             </div>
           ) : rating ? (
             <form
               onSubmit={submitRating}
-              className="space-y-3 rounded-xl border border-slate-200 bg-white p-4"
+              className="space-y-3 rounded-input border border-line bg-white p-4"
             >
-              <label className="block text-sm font-bold">
+              <label className="block text-[15px] font-bold">
                 Rating
                 <select
                   name="score"
-                  className="mt-2 min-h-11 w-full rounded-lg border border-slate-300 px-3"
+                  className="mt-2 min-h-11 w-full rounded-icon-sm border border-field px-3"
                 >
                   <option value="5">5 - Sangat baik</option>
                   <option value="4">4 - Baik</option>
@@ -426,12 +426,12 @@ export function TaskActions({
                   <option value="1">1 - Buruk</option>
                 </select>
               </label>
-              <label className="block text-sm font-bold">
+              <label className="block text-[15px] font-bold">
                 Ulasan
                 <textarea
                   name="review"
                   placeholder="Ceritakan pengalaman Anda dengan penyedia..."
-                  className="mt-2 w-full rounded-lg border border-slate-300 p-3"
+                  className="mt-2 w-full rounded-icon-sm border border-field p-3"
                   rows={3}
                 />
               </label>
@@ -513,7 +513,7 @@ export function TaskActions({
           onConfirm={() => void reopen()}
           onCancel={() => setReopenSheetOpen(false)}
         >
-          <label className="mt-4 block text-sm font-bold text-slate-700">
+          <label className="mt-4 block text-[15px] font-bold text-ink-2">
             Alasan
             <textarea
               autoFocus
@@ -526,7 +526,7 @@ export function TaskActions({
               placeholder="Contoh: keran masih menetes setelah diperbaiki."
             />
           </label>
-          <p className="mt-1 text-right text-xs text-slate-500">
+          <p className="mt-1 text-right text-xs text-muted">
             {reopenReason.trim().length}/{REOPEN_REASON_MAX}
           </p>
         </ConfirmSheet>
@@ -611,7 +611,7 @@ function ConfirmSheet({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/50 sm:items-center sm:p-4"
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/50 sm:items-center sm:p-4"
       onClick={() => !loading && onCancel()}
     >
       <div
@@ -619,22 +619,22 @@ function ConfirmSheet({
         aria-modal="true"
         aria-labelledby="confirm-sheet-title"
         onClick={(event) => event.stopPropagation()}
-        className="w-full max-w-md rounded-t-3xl bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl sm:pb-6"
+        className="w-full max-w-md rounded-t-form bg-white p-7 pb-[calc(1.75rem+env(safe-area-inset-bottom))] shadow-card sm:rounded-form sm:pb-7"
       >
-        <span className="mx-auto mb-5 block h-1.5 w-12 rounded-full bg-slate-200 sm:hidden" aria-hidden="true" />
-        <span className={`grid size-12 place-items-center rounded-2xl ${tone === "danger" ? "bg-red-50 text-red-600" : "bg-emerald-50 text-emerald-600"}`}>
+        <span className="mx-auto mb-5 block h-1.5 w-12 rounded-full bg-line sm:hidden" aria-hidden="true" />
+        <span className={`grid size-[60px] place-items-center rounded-icon ${tone === "danger" ? "bg-danger-bg text-danger-fg" : "bg-success-bg text-success-fg"}`}>
           {icon}
         </span>
-        <h2 id="confirm-sheet-title" className="mt-4 font-[var(--font-manrope)] text-xl font-extrabold text-slate-950">
+        <h2 id="confirm-sheet-title" className="mt-5 text-[22px] font-extrabold text-ink">
           {title}
         </h2>
-        <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
+        <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{description}</p>
         {children}
         <div className="mt-6 grid gap-3">
           <button ref={confirmRef} type="button" disabled={loading || confirmDisabled} onClick={onConfirm} className={`${primaryButton} w-full`}>
             {loading ? <LoaderCircle className="size-5 animate-spin" /> : <Check className="size-5" />} {confirmLabel}
           </button>
-          <button type="button" disabled={loading} onClick={onCancel} className={`${secondaryButton} w-full`}>
+          <button type="button" disabled={loading} onClick={onCancel} className={`${neutralButton} w-full`}>
             {cancelLabel}
           </button>
         </div>

@@ -4,14 +4,14 @@ import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { UsernameField, type UsernameStatus } from "@/components/username-field";
+import { authInputClass } from "@/components/ui";
 import { ApiError, confirmUsername, getProfile } from "@/lib/api";
 import { userErrorMessage } from "@/lib/errors";
 import { USERNAME_TAKEN_MESSAGE, hasRandomSuffix, normalizeUsername, usernameRuleError } from "@/lib/forms/username";
 import { getSupabase } from "@/lib/supabase";
 import type { Profile } from "@/types";
 
-const inputClass =
-  "mt-2 min-h-12 w-full rounded-2xl border border-slate-300 bg-white px-4 text-base text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-[#4294F7] focus:ring-4 focus:ring-[#4294F7]/20";
+const inputClass = authInputClass;
 
 /**
  * Shown once after sign-in when the username was not the user's own choice:
@@ -98,9 +98,9 @@ export default function UsernamePage() {
 
   if (!profile) {
     return error ? (
-      <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">{error}</p>
+      <p role="alert" className="rounded-input border border-danger-line bg-danger-bg p-3 text-meta font-semibold text-danger-fg">{error}</p>
     ) : (
-      <p className="py-10 text-center text-slate-500">Memuat...</p>
+      <p className="py-10 text-center text-muted">Memuat...</p>
     );
   }
 
@@ -114,11 +114,11 @@ export default function UsernamePage() {
         event.preventDefault();
         void save("new");
       }}
-      className="space-y-5 text-slate-950"
+      className="space-y-5 text-ink"
     >
       <div className="text-center">
-        <h1 tabIndex={-1} className="text-3xl font-bold tracking-tight">{title}</h1>
-        <p className="mt-2 text-sm leading-6 text-slate-600">
+        <h1 tabIndex={-1} className="text-h2 font-extrabold tracking-tight">{title}</h1>
+        <p className="mt-2 text-[15px] leading-6 text-ink-2">
           {requested ? (
             <>Username <strong>@{requested}</strong> sudah dipakai orang lain sebelum akun kamu aktif. Pilih username lain.</>
           ) : suffixed ? (
@@ -128,7 +128,7 @@ export default function UsernamePage() {
           )}
         </p>
       </div>
-      <label className="block text-sm font-semibold">
+      <label className="block text-[15px] font-bold text-ink">
         Username
         <UsernameField
           value={username}
@@ -146,11 +146,11 @@ export default function UsernamePage() {
           autoFocus
         />
       </label>
-      {error && <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">{error}</p>}
+      {error && <p role="alert" className="rounded-input border border-danger-line bg-danger-bg p-3 text-meta font-semibold text-danger-fg">{error}</p>}
       <button
         type="submit"
         disabled={saving !== null || !changed}
-        className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#4294F7] px-5 font-bold text-white transition hover:bg-[#2879D8] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#4294F7]/35 disabled:cursor-not-allowed disabled:opacity-50"
+        className="btn btn-primary min-h-[52px] w-full disabled:cursor-not-allowed"
       >
         {saving === "new" && <LoaderCircle className="size-5 animate-spin" />}
         Simpan username
@@ -159,7 +159,7 @@ export default function UsernamePage() {
         type="button"
         disabled={saving !== null}
         onClick={() => void save("keep")}
-        className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-5 font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+        className="btn btn-neutral min-h-[52px] w-full disabled:cursor-not-allowed disabled:opacity-50"
       >
         {saving === "keep" && <LoaderCircle className="size-5 animate-spin" />}
         Tetap pakai @{profile.username}

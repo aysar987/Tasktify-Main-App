@@ -116,14 +116,14 @@ export function BannerCropModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4" role="dialog" aria-modal="true" aria-labelledby="banner-crop-title">
-      <div className="w-full max-w-5xl rounded-2xl bg-white p-5 shadow-2xl sm:p-7">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4" role="dialog" aria-modal="true" aria-labelledby="banner-crop-title">
+      <div className="max-h-[calc(100dvh-2rem)] w-full max-w-5xl overflow-y-auto rounded-form bg-surface p-5 shadow-auth sm:p-8">
         <div className="mb-4">
-          <h2 id="banner-crop-title" className="font-[var(--font-manrope)] text-xl font-extrabold text-slate-950">Crop banner {preset.label}</h2>
-          <p className="mt-1 text-sm text-slate-600">Geser dan perbesar foto. Hasil akan disimpan pada {preset.width} × {preset.height} px.</p>
+          <h2 id="banner-crop-title" className="text-[22px] font-extrabold text-ink">Crop banner {preset.label}</h2>
+          <p className="mt-1 text-meta text-ink-2">Geser dan perbesar foto. Hasil akan disimpan pada {preset.width} × {preset.height} px.</p>
         </div>
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="relative h-[min(55vh,460px)] overflow-hidden rounded-xl bg-slate-950">
+          <div className="relative h-[min(55vh,460px)] overflow-hidden rounded-input bg-ink">
             <Cropper
               image={imageUrl}
               crop={crop}
@@ -137,20 +137,20 @@ export function BannerCropModal({
             />
           </div>
           <div>
-            <p className="text-sm font-bold text-slate-700">Pratinjau hasil</p>
-            <div className="mt-2 flex min-h-32 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-100" style={{ aspectRatio: String(preset.aspect) }}>
-              {previewUrl ? <Image unoptimized src={previewUrl} alt={`Pratinjau banner ${preset.label}`} width={Math.min(preset.width, 640)} height={Math.round(Math.min(preset.width, 640) / preset.aspect)} className="h-full w-full" /> : <span className="text-sm text-slate-500">Menyiapkan pratinjau...</span>}
+            <p className="text-[15px] font-bold text-ink">Pratinjau hasil</p>
+            <div className="mt-2 flex min-h-32 items-center justify-center overflow-hidden rounded-input border border-line bg-image-empty" style={{ aspectRatio: String(preset.aspect) }}>
+              {previewUrl ? <Image unoptimized src={previewUrl} alt={`Pratinjau banner ${preset.label}`} width={Math.min(preset.width, 640)} height={Math.round(Math.min(preset.width, 640) / preset.aspect)} className="h-full w-full" /> : <span className="text-meta text-muted">Menyiapkan pratinjau...</span>}
             </div>
-            <label className="mt-5 block text-sm font-semibold text-slate-700">
+            <label className="mt-5 block text-[15px] font-bold text-ink">
               Zoom
-              <input type="range" min="1" max="5" step="0.01" value={zoom} onChange={(event) => setZoom(Number(event.target.value))} className="mt-2 w-full accent-orange-600" />
+              <input type="range" min="1" max="5" step="0.01" value={zoom} onChange={(event) => setZoom(Number(event.target.value))} className="mt-2 w-full accent-accent" />
             </label>
           </div>
         </div>
-        {error && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">{error}</p>}
-        <div className="mt-5 flex flex-col-reverse gap-3 border-t border-slate-200 pt-4 sm:flex-row sm:justify-end">
-          <button type="button" onClick={onCancel} className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 font-bold text-slate-800">Batal</button>
-          <button type="button" disabled={saving || !area} onClick={() => void save()} className="inline-flex min-h-12 items-center justify-center rounded-xl bg-orange-600 px-5 font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">
+        {error && <p role="alert" className="mt-4 rounded-input border border-danger-line bg-danger-bg p-3 text-meta font-semibold text-danger-fg">{error}</p>}
+        <div className="mt-5 flex flex-col-reverse gap-3 border-t border-line pt-4 sm:flex-row sm:justify-end">
+          <button type="button" onClick={onCancel} className="btn btn-neutral">Batal</button>
+          <button type="button" disabled={saving || !area} onClick={() => void save()} className="btn btn-primary disabled:cursor-not-allowed">
             {saving ? "Menyimpan crop..." : "Simpan crop"}
           </button>
         </div>

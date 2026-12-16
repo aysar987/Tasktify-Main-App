@@ -14,17 +14,15 @@ export default async function RequestTaskPage({
   const fallbackHref = listing ? `/market/${encodeURIComponent(listing)}` : provider ? `/penyedia/${encodeURIComponent(provider)}` : "/dashboard";
 
   return (
-    <div className="-mx-4 -my-7 min-h-[calc(100dvh+3.5rem)] bg-[#34A4F2] px-4 pb-28 pt-7 sm:-mx-6 sm:-my-10 sm:px-6 lg:-mx-10 lg:px-10 lg:pb-12">
-      <header className="mx-auto mb-8 max-w-6xl">
+    <div className="min-h-dvh bg-gradient-form-page px-4 pb-12 pt-6 sm:px-6 sm:pt-8 lg:px-10 lg:pb-[72px] lg:pt-11">
+      <div className="mx-auto flex w-full max-w-[760px] flex-col gap-7">
         <BackButton
           fallbackHref={fallbackHref}
-          className="grid size-11 cursor-pointer place-items-center rounded-full bg-white/95 text-slate-900 shadow-lg transition hover:bg-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50"
+          className="focus-ring grid size-[46px] cursor-pointer place-items-center rounded-full bg-white text-ink shadow-round transition hover:bg-canvas"
         />
-        <h1 className="mt-2 max-w-2xl font-[var(--font-manrope)] text-3xl font-extrabold tracking-tight text-white md:text-5xl">
+        <h1 className="text-[32px] font-extrabold leading-[1.1] tracking-[-0.02em] text-ink md:text-h1">
           {isServiceOrder ? "Pesan Jasa" : "Buat Taskmu Sekarang!"}
         </h1>
-      </header>
-      <div className="mx-auto max-w-6xl">
         {isServiceOrder && listing ? <ServiceOrderForm listingId={listing} serviceIndex={serviceIndex} /> : <RequestTaskForm providerId={provider} />}
       </div>
     </div>

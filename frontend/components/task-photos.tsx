@@ -23,14 +23,17 @@ function useTaskImages(paths: string[]) {
   return urls;
 }
 
-/** Small square thumbnail of a task's first photo; renders nothing without a photo. */
-export function TaskThumbnail({ images, className = "size-14" }: { images: string[]; className?: string }) {
+/**
+ * Small square thumbnail of a task's first photo. Without a usable photo it
+ * renders nothing, or an empty placeholder box when `showEmpty` is set.
+ */
+export function TaskThumbnail({ images, className = "size-14", showEmpty = false }: { images: string[]; className?: string; showEmpty?: boolean }) {
   const first = images[0];
   const urls = useTaskImages(first ? [first] : []);
   const url = first ? urls[first] : null;
-  if (!first || url === null) return null;
+  if (!first || url === null) return showEmpty ? <span aria-hidden="true" className={`block shrink-0 rounded-input bg-image-empty ${className}`} /> : null;
   return (
-    <span className={`relative block shrink-0 overflow-hidden rounded-xl bg-slate-100 ${className}`}>
+    <span className={`relative block shrink-0 overflow-hidden rounded-input bg-image-empty ${className}`}>
       {url && <img src={url} alt="Foto task" className="absolute inset-0 size-full object-cover" />}
     </span>
   );
@@ -42,7 +45,7 @@ export function TaskCover({ images, fallback }: { images: string[]; fallback: Re
   const urls = useTaskImages(first ? [first] : []);
   const url = first ? urls[first] : null;
   if (!first || url === null) return <>{fallback}</>;
-  return url ? <img src={url} alt="" className="absolute inset-0 size-full object-cover" /> : <span className="absolute inset-0 animate-pulse bg-blue-200" />;
+  return url ? <img src={url} alt="" className="absolute inset-0 size-full object-cover" /> : <span className="absolute inset-0 animate-pulse bg-image-empty" />;
 }
 
 /**
@@ -69,8 +72,8 @@ export function TaskGallery({ images }: { images: string[] }) {
   }
 
   return (
-    <section aria-label="Foto task" className="relative mb-6">
-      <div ref={stripRef} onScroll={onScroll} className="flex snap-x snap-mandatory overflow-x-auto rounded-2xl border border-slate-200 bg-slate-100 [scrollbar-width:none]">
+    <section aria-label="Foto task" className="relative">
+      <div ref={stripRef} onScroll={onScroll} className="flex snap-x snap-mandatory overflow-x-auto rounded-card border border-line bg-soft [scrollbar-width:none]">
         {visible.map((path, index) => (
           <button
             key={path}
@@ -82,7 +85,7 @@ export function TaskGallery({ images }: { images: string[] }) {
             {urls[path] ? (
               <img src={urls[path]!} alt={`Foto task ${index + 1}`} className="absolute inset-0 size-full object-cover" />
             ) : (
-              <span className="absolute inset-0 animate-pulse bg-slate-200" />
+              <span className="absolute inset-0 animate-pulse bg-line" />
             )}
           </button>
         ))}
@@ -138,8 +141,8 @@ function PhotoViewer({ urls, start, onClose }: { urls: string[]; start: number; 
   });
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Foto task layar penuh" className="fixed inset-0 z-[60] flex flex-col bg-slate-950">
-      <div className="flex items-center justify-between px-4 py-3 text-sm font-semibold text-white">
+    <div role="dialog" aria-modal="true" aria-label="Foto task layar penuh" className="fixed inset-0 z-[60] flex flex-col bg-ink">
+      <div className="flex items-center justify-between px-4 py-3 text-meta font-semibold text-white">
         <span>{urls.length > 1 ? `${index + 1} / ${urls.length}` : ""}</span>
         <button ref={closeRef} type="button" onClick={onClose} aria-label="Tutup foto" className="grid size-11 cursor-pointer place-items-center rounded-full bg-white/10 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40">
           <X className="size-5" />
