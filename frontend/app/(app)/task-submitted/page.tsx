@@ -1,3 +1,7 @@
+"use client";
+
+import type { ReadonlyURLSearchParams } from "next/navigation";
+import { withSearchParams } from "@/components/search-params";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -7,12 +11,10 @@ const planeIllustrationClass =
 const buttonClass =
   "inline-flex min-h-12 items-center justify-center rounded-xl px-6 py-3 font-[var(--font-poppins)] font-semibold shadow-[0_4px_6px_rgba(0,0,0,0.25)] transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#3F93F5]/40 active:translate-y-0.5";
 
-export default async function TaskSubmittedPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ task?: string }>;
-}) {
-  const { task } = await searchParams;
+export default withSearchParams(TaskSubmittedPage);
+
+function TaskSubmittedPage({ query }: { query: ReadonlyURLSearchParams }) {
+  const task = query.get("task") ?? undefined;
   // The new task waits for a provider, so open the "Menunggu" tab and highlight it.
   const activityHref = task ? `/activity?tab=menunggu&new=${encodeURIComponent(task)}` : "/activity?tab=menunggu";
   return (

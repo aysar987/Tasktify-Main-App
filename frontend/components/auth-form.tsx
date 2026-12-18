@@ -7,6 +7,8 @@ import { FormEvent, useState } from "react";
 import { acceptTerms } from "@/lib/api";
 import { USERNAME_TAKEN_MESSAGE, normalizeUsername, usernameRuleError } from "@/lib/forms/username";
 import { TERMS_VERSION, rememberTermsOnDevice } from "@/lib/legal";
+import { Browser } from "@capacitor/browser";
+import { authCallbackUrl, isNativeApp } from "@/lib/native";
 import { getSiteUrl } from "@/lib/site-url";
 import { getSupabase } from "@/lib/supabase";
 import { LegalConsent, useLegalConsent } from "./legal-consent";
@@ -50,13 +52,20 @@ export function AuthForm({ mode }: { mode: "login" | "register" | "reset" | "upd
         termsVersion: TERMS_VERSION,
         privacyVersion: TERMS_VERSION,
       }));
-      const { error: authError } = await getSupabase().auth.signInWithOAuth({
+      const native = isNativeApp();
+      const { data, error: authError } = await getSupabase().auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${getSiteUrl()}/auth/callback?next=${encodeURIComponent(next)}`,
+          redirectTo: authCallbackUrl(next),
+          // Google refuses sign-in inside an app's WebView: open the system browser instead.
+          skipBrowserRedirect: native,
         },
       });
       if (authError) throw authError;
+      if (native && data.url) {
+        await Browser.open({ url: data.url });
+        setGoogleLoading(false);
+      }
     } catch (cause) {
       sessionStorage.removeItem("tasktify_legal_consent");
       setError(cause instanceof Error ? cause.message : "Login dengan Google gagal dimulai.");
@@ -97,6 +106,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" | "reset" | "upd
           setError(ruleError || `${USERNAME_TAKEN_MESSAGE} Pilih salah satu saran atau username lain.`);
           return;
         }
+        // A web link on purpose: the confirmation email may be opened on any device, not only the phone with the app.
         const callback = `${getSiteUrl()}/auth/callback?next=${encodeURIComponent("/dashboard")}`;
         const { error: authError } = await supabase.auth.signUp({
           email,
@@ -118,9 +128,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" | "reset" | "upd
         if (authError) throw authError;
         router.replace(`/verify?email=${encodeURIComponent(email)}`);
       } else if (mode === "reset") {
-        const next = encodeURIComponent("/reset-password?update=true");
         const { error: authError } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${getSiteUrl()}/auth/callback?next=${next}`,
+          redirectTo: authCallbackUrl("/reset-password?update=true"),
         });
         if (authError) throw authError;
         setMessage("Tautan reset password sudah dikirim ke email Anda.");

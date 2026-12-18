@@ -6,6 +6,7 @@ import {
   enablePush,
   needsHomeScreenInstall,
   pushAvailableOnServer,
+  pushPermission,
   pushSupported,
   syncPushSubscription,
 } from "@/lib/push";
@@ -25,11 +26,12 @@ export function ChatPushPrompt() {
         return;
       }
       if (!pushSupported() || !(await pushAvailableOnServer())) return;
-      if (Notification.permission === "granted") {
+      const permission = await pushPermission();
+      if (permission === "granted") {
         await syncPushSubscription().catch(() => undefined);
         return;
       }
-      if (!cancelled) setState(Notification.permission === "denied" ? "denied" : "ask");
+      if (!cancelled) setState(permission === "denied" ? "denied" : "ask");
     }
     void init();
     return () => {

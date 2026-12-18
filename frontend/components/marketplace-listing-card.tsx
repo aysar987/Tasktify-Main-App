@@ -4,11 +4,12 @@ import Link from "next/link";
 import { rupiah } from "@/lib/format";
 import type { MarketplaceListing } from "@/types";
 import { RatingBadge } from "@/components/rating-badge";
+import { detailHref } from "@/lib/links";
 
 export function MarketplaceListingCard({ listing }: { listing: MarketplaceListing }) {
   return (
     <div className="group flex h-full flex-col overflow-hidden rounded-[24px] border border-blue-200 bg-white shadow-sm card-hover hover:border-blue-400">
-      <Link href={`/market/${listing.id}`} className="flex flex-1 flex-col">
+      <Link href={detailHref("market", listing.id)} className="flex flex-1 flex-col">
         <div className="relative flex h-[150px] items-center justify-center overflow-hidden bg-gradient-to-br from-sky-300 via-blue-500 to-indigo-800">
           {listing.imageUrl ? (
             <Image unoptimized src={listing.imageUrl} alt="" fill className="object-cover" />

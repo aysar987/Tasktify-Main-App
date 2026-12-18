@@ -3,11 +3,12 @@ import Link from "next/link";
 import { rupiah } from "@/lib/format";
 import type { Task } from "@/types";
 import { TaskCover } from "./task-photos";
+import { detailHref } from "@/lib/links";
 
 export function TaskMarketCard({ task }: { task: Task }) {
   return (
     <Link
-      href={`/marketplace/${task.id}`}
+      href={detailHref("marketplace", task.id)}
       className="group block overflow-hidden rounded-2xl border border-blue-200 bg-white shadow-sm card-hover hover:border-blue-400"
     >
       <div className="relative flex h-[130px] items-center justify-center overflow-hidden bg-gradient-to-br from-sky-300 via-blue-500 to-indigo-800">

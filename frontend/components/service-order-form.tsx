@@ -12,6 +12,7 @@ import { midtransClientKey, midtransSnapScriptUrl } from "@/lib/midtrans";
 import type { MarketplaceListing, MarketplaceListingService, PaymentMethod } from "@/types";
 import { PaymentOptions, StepField } from "./request-task-form";
 import { RequiredNote, inputClass, primaryButton, secondaryButton } from "./ui";
+import { detailHref } from "@/lib/links";
 
 // Must match the backend's minimum task budget (createTaskInput.Budget).
 const MINIMUM_ORDER = 15000;
@@ -61,7 +62,7 @@ export function ServiceOrderForm({ listingId, serviceIndex }: { listingId: strin
     return (
       <div className="mx-auto max-w-3xl rounded-[24px] bg-white p-6 shadow-2xl shadow-slate-950/20">
         <p role="alert" className="font-semibold text-red-700">{loadError}</p>
-        <Link href={`/market/${encodeURIComponent(listingId)}`} className={`${secondaryButton} mt-5 rounded-full`}>
+        <Link href={detailHref("market", listingId)} className={`${secondaryButton} mt-5 rounded-full`}>
           Kembali ke lapak
         </Link>
       </div>
@@ -130,7 +131,7 @@ export function ServiceOrderForm({ listingId, serviceIndex }: { listingId: strin
         method,
       });
       if (method === "online") {
-        const open = () => router.push(`/tasks/${task.id}`);
+        const open = () => router.push(detailHref("tasks", task.id));
         if (payment?.snapToken && window.snap) {
           window.snap.pay(payment.snapToken, { onSuccess: open, onPending: open, onError: open, onClose: open });
         } else {

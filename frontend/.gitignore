@@ -9,3 +9,9 @@ coverage/
 *.log
 *.tsbuildinfo
 .DS_Store
+
+# Capacitor static build and Android signing secrets
+out/
+*.jks
+*.keystore
+android/keystore.properties

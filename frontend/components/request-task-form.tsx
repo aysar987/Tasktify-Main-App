@@ -11,6 +11,7 @@ import { rupiah } from "@/lib/format";
 import { midtransClientKey, midtransSnapScriptUrl } from "@/lib/midtrans";
 import type { PaymentMethod } from "@/types";
 import { FieldLabelText, RequiredNote, inputClass, primaryButton, secondaryButton } from "./ui";
+import { detailHref } from "@/lib/links";
 
 type TaskFields = { title: string; location: string; budget: string; schedule: string; note: string };
 const initialFields: TaskFields = { title: "", location: "", budget: "", schedule: "", note: "" };
@@ -131,15 +132,15 @@ export function RequestTaskForm({ providerId }: { providerId?: string }) {
       });
       if (method === "online" && payment?.snapToken && window.snap) {
         window.snap.pay(payment.snapToken, {
-          onSuccess: () => router.push(`/tasks/${task.id}`),
-          onPending: () => router.push(`/tasks/${task.id}`),
-          onError: () => router.push(`/tasks/${task.id}`),
-          onClose: () => router.push(`/tasks/${task.id}`),
+          onSuccess: () => router.push(detailHref("tasks", task.id)),
+          onPending: () => router.push(detailHref("tasks", task.id)),
+          onError: () => router.push(detailHref("tasks", task.id)),
+          onClose: () => router.push(detailHref("tasks", task.id)),
         });
         return;
       }
       if (method === "online") {
-        router.push(`/tasks/${task.id}`);
+        router.push(detailHref("tasks", task.id));
         return;
       }
       router.push(`/task-submitted?task=${encodeURIComponent(task.id)}`);

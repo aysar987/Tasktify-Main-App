@@ -7,6 +7,7 @@ import { getActiveMarketplaceTask, getOpenTasks, getProfile } from "@/lib/api";
 import type { AccountVerification, Task } from "@/types";
 import { TaskMarketCard } from "./task-market-card";
 import { VerificationGate } from "./verification-gate";
+import { detailHref } from "@/lib/links";
 
 export function TaskMarketBrowser({ initialQuery = "" }: { initialQuery?: string }) {
   const [query, setQuery] = useState(initialQuery);
@@ -81,7 +82,7 @@ export function TaskMarketBrowser({ initialQuery = "" }: { initialQuery?: string
 
       {activeTask && (
         <p className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-800">
-          Anda masih mengerjakan task <Link href={`/tasks/${activeTask.id}`} className="underline">{activeTask.title}</Link>. Selesaikan atau batalkan task itu dulu untuk bisa mengambil task lain dari sini.
+          Anda masih mengerjakan task <Link href={detailHref("tasks", activeTask.id)} className="underline">{activeTask.title}</Link>. Selesaikan atau batalkan task itu dulu untuk bisa mengambil task lain dari sini.
         </p>
       )}
 

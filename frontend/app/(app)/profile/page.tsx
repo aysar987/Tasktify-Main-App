@@ -31,6 +31,7 @@ import {
   uploadAvatar,
 } from "@/lib/api";
 import type { AccountVerificationStatus, Profile, Rating } from "@/types";
+import { DeleteAccountSection } from "@/components/delete-account";
 
 const VERIFICATION_META: Record<AccountVerificationStatus, { icon: typeof ShieldCheck; label: string; className: string }> = {
   unverified: { icon: ShieldQuestion, label: "Belum terverifikasi", className: "border-slate-200 bg-slate-50 text-slate-700" },
@@ -441,6 +442,7 @@ export default function ProfilePage() {
               {message}
             </p>
           )}
+          <DeleteAccountSection />
         </div>
       </div>
     </>

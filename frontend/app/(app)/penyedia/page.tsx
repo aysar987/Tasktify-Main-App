@@ -1,13 +1,14 @@
-import type { Metadata } from "next";
+"use client";
+
+import type { ReadonlyURLSearchParams } from "next/navigation";
+import { withSearchParams } from "@/components/search-params";
 import { TaskMarketBrowser } from "@/components/task-market-browser";
 import { PageHeader } from "@/components/ui";
 
-export const metadata: Metadata = {
-	title: "Task tersedia",
-};
+export default withSearchParams(ProviderTaskMarketPage);
 
-export default async function ProviderTaskMarketPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-	const { q } = await searchParams;
+function ProviderTaskMarketPage({ query }: { query: ReadonlyURLSearchParams }) {
+	const q = query.get("q") ?? undefined;
 	return (
 		<>
 			<PageHeader title="Task yang tersedia" />

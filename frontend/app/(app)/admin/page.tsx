@@ -3,6 +3,7 @@
 import { ShieldAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AdminBannerManager } from "@/components/admin-banner-manager";
+import { AdminReportList } from "@/components/admin-report-list";
 import { AdminListingCard } from "@/components/admin-listing-card";
 import { AdminProviderCard } from "@/components/admin-provider-card";
 import { PageHeader } from "@/components/ui";
@@ -20,6 +21,7 @@ const sections = [
   { value: "providers", label: "Verifikasi akun" },
   { value: "listings", label: "Lapak" },
   { value: "banners", label: "Banner dashboard" },
+  { value: "reports", label: "Laporan" },
 ] as const;
 
 export default function AdminPage() {
@@ -97,7 +99,9 @@ export default function AdminPage() {
             ? "Tinjau KTP pengguna. Akun yang terverifikasi bisa menerima task dan membuka lapak."
             : section === "listings"
               ? "Verifikasi lapak sebelum tampil di marketplace, atau hapus lapak yang tidak sesuai."
-              : "Atur banner promosi yang tampil di dashboard pengguna tanpa perlu mengubah kode."
+              : section === "reports"
+                ? "Laporan pengguna tentang chat dan lapak. Tinjau, ambil tindakan bila perlu, lalu tandai selesai."
+                : "Atur banner promosi yang tampil di dashboard pengguna tanpa perlu mengubah kode."
         }
       />
       <div className="mb-6 flex gap-2 overflow-x-auto pb-1">
@@ -112,7 +116,9 @@ export default function AdminPage() {
           </button>
         ))}
       </div>
-      {section === "banners" ? (
+      {section === "reports" ? (
+        <AdminReportList />
+      ) : section === "banners" ? (
         <AdminBannerManager />
       ) : section === "listings" ? (
         <>

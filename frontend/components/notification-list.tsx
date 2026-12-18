@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getNotifications, markNotificationRead } from "@/lib/api";
 import { readableNotification } from "@/lib/task-status";
+import { appHref } from "@/lib/links";
 import type { Notification } from "@/types";
 
 export function NotificationList() {
@@ -74,7 +75,7 @@ export function NotificationList() {
           return (
           <Link
             key={item.id}
-            href={item.href || "#"}
+            href={item.href ? appHref(item.href) : "#"}
             onClick={() => void read(item)}
             className={`flex items-start gap-3 p-5 transition hover:bg-slate-50 ${item.readAt ? "" : "bg-orange-50/40"}`}
           >

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { NativeBridge } from "@/components/native-bridge";
 import { ServiceWorkerRegistration } from "@/components/service-worker-registration";
 import "react-easy-crop/react-easy-crop.css";
 import "./globals.css";
@@ -42,6 +43,7 @@ export default function RootLayout({
       <body className="font-[var(--font-inter)] antialiased">
         {children}
         <ServiceWorkerRegistration />
+        <NativeBridge />
       </body>
     </html>
   );
