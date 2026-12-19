@@ -21,6 +21,8 @@ const MIN_MOVE_M = 15;
 const KEEPALIVE_MS = 60_000;
 /** A position older than this is shown as the last known one. */
 const STALE_MS = 2 * 60_000;
+/** Within this distance of the task location the provider counts as arrived. */
+const ARRIVED_M = 150;
 
 type LatLng = { lat: number; lng: number };
 
@@ -224,19 +226,42 @@ export function LiveLocation({ task, perspective }: { task: Task; perspective: T
   return <ClientLiveLocation task={task} />;
 }
 
+type Phase = { label: string; tone: "idle" | "moving" | "arrived" };
+
+/** Where the provider is in the job, as the client sees it. */
+function journeyPhase(task: Task, provider?: LatLng): Phase {
+  if (task.status === "ongoing") return { label: "Sedang mengerjakan", tone: "arrived" };
+  if (!provider) return { label: "Belum berangkat", tone: "idle" };
+  if (!task.point) return { label: "Dalam perjalanan", tone: "moving" };
+  const left = distanceMeters(provider, task.point);
+  if (left <= ARRIVED_M) return { label: "Sudah sampai di lokasi", tone: "arrived" };
+  return { label: `Dalam perjalanan · ± ${formatDistance(left)} lagi`, tone: "moving" };
+}
+
+const phaseTone: Record<Phase["tone"], string> = {
+  idle: "bg-soft text-ink-2",
+  moving: "bg-tint text-link",
+  arrived: "bg-success-bg text-success-fg",
+};
+
 function ClientLiveLocation({ task }: { task: Task }) {
   const [location] = useTaskLocation(task.id, true);
   const now = useNow();
   const provider = location ? { lat: location.latitude, lng: location.longitude } : undefined;
   const stale = location ? now - new Date(location.updatedAt).getTime() > STALE_MS : false;
+  const phase = journeyPhase(task, provider);
   const status = !location
     ? "Penyedia belum membagikan lokasi."
     : `${stale ? "Lokasi terakhir" : "Diperbarui"} ${formatAgo(location.updatedAt, now)}`;
   return (
     <LocationCard title="Lokasi penyedia" status={status} statusWarn={stale}>
+      <p className={`mt-4 flex items-center gap-2 rounded-input px-4 py-3 text-[15px] font-bold ${phaseTone[phase.tone]}`}>
+        <span className={`size-2.5 shrink-0 rounded-full bg-current ${phase.tone === "moving" ? "animate-pulse motion-reduce:animate-none" : ""}`} aria-hidden />
+        {phase.label}
+      </p>
       <TrackingMap destination={task.point} provider={provider} providerLabel="Penyedia" />
-      <Distance destination={task.point} provider={provider} />
-      {provider && (
+      {/* Without the in-app map, Google Maps is the only way to see the spot. */}
+      {provider && !apiKey && (
         <a
           target="_blank"
           rel="noreferrer"

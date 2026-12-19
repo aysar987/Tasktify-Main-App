@@ -69,6 +69,8 @@ function TaskDetailPage({ query }: { query: ReadonlyURLSearchParams }) {
       />
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
         <div className="flex min-w-0 flex-col gap-6">
+          {/* Where the provider is comes first while they are on the way or at work. */}
+          {!isAdmin && task.provider && working && <LiveLocation task={task} perspective={perspective} />}
           <TaskGallery images={task.images} />
           <section className="card p-6 sm:p-7">
             <h2 className="text-[20px] font-extrabold text-ink">Informasi task</h2>
@@ -125,9 +127,6 @@ function TaskDetailPage({ query }: { query: ReadonlyURLSearchParams }) {
                   getTask(id).then(setTask).catch(() => undefined);
                 }}
               />
-              {task.provider && working && (
-                <LiveLocation task={task} perspective={perspective} />
-              )}
             </>
           )}
         </aside>
