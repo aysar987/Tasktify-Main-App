@@ -12,8 +12,10 @@ import { getSupabase } from "@/lib/supabase";
 import { rupiah } from "@/lib/format";
 import type { Conversation, ConversationTask, Message } from "@/types";
 import { ChatPushPrompt } from "./chat-push-prompt";
+import { ChatSafetyMenu } from "./report-dialog";
 import { TaskThumbnail } from "./task-photos";
 import { PageHeader, StatusBadge } from "./ui";
+import { detailHref } from "@/lib/links";
 
 function newestFirst(chats: Conversation[]) {
   return [...chats].sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
@@ -125,7 +127,7 @@ export function ChatPanel({
             : initialMarketplaceListingId
               ? await startMarketplaceListingChat(initialMarketplaceListingId)
               : await startProviderChat(initialProviderId!);
-          if (initialTaskId) setReturnTo(`/tasks/${encodeURIComponent(initialTaskId)}`);
+          if (initialTaskId) setReturnTo(detailHref("tasks", initialTaskId));
           setConversations((current) => [
             conversation,
             ...current.filter((chat) => chat.id !== conversation.id),
@@ -220,7 +222,7 @@ export function ChatPanel({
   }, [activeTaskId]);
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!active || !draft.trim() || active.readOnly || sending) return;
+    if (!active || !draft.trim() || active.readOnly || active.blocked || sending) return;
     if ([...draft.trim()].length > MESSAGE_MAX) {
       setError(`Pesan maksimal ${MESSAGE_MAX} karakter.`);
       return;
@@ -389,6 +391,15 @@ export function ChatPanel({
                 <strong className="block truncate text-[16px] font-extrabold text-ink">{chatOpen.counterpartName}</strong>
                 <span className="block truncate text-small text-muted">{conversationSubtitle(chatOpen)}</span>
               </span>
+              <ChatSafetyMenu
+                conversationId={chatOpen.id}
+                name={chatOpen.counterpartName}
+                blocked={chatOpen.blocked}
+                onBlockedChange={(blocked) => {
+                  setActive((current) => (current ? { ...current, blocked } : current));
+                  setConversations((current) => current.map((chat) => (chat.id === chatOpen.id ? { ...chat, blocked } : chat)));
+                }}
+              />
             </header>
             {chatOpen.task && (
               <div className="shrink-0 px-4 pt-3 sm:px-5">
@@ -443,6 +454,11 @@ export function ChatPanel({
               <p role="status" className="flex shrink-0 items-start gap-2 border-t border-line px-4 py-4 text-meta leading-6 text-ink-2 sm:px-5">
                 <Lock className="mt-1 size-4 shrink-0 text-muted" />
                 Percakapan ini sudah ditutup karena task telah berakhir lebih dari 7 hari. Anda masih bisa membaca pesan sebelumnya.
+              </p>
+            ) : chatOpen.blocked ? (
+              <p role="status" className="flex shrink-0 items-start gap-2 border-t border-line px-4 py-4 text-meta leading-6 text-ink-2 sm:px-5">
+                <Lock className="mt-1 size-4 shrink-0 text-muted" />
+                Anda memblokir pengguna ini. Buka blokir lewat menu di kanan atas untuk mengirim pesan lagi.
               </p>
             ) : (
               <div className="shrink-0 border-t border-line px-4 pb-4 pt-3 sm:px-5">
@@ -519,7 +535,7 @@ function conversationSubtitle(chat: Conversation) {
 function PinnedTaskCard({ task }: { task: ConversationTask }) {
   return (
     <Link
-      href={`/tasks/${encodeURIComponent(task.id)}`}
+      href={detailHref("tasks", task.id)}
       className="focus-ring flex items-center gap-3 rounded-input border border-line bg-soft-blue p-3 transition hover:border-accent"
     >
       <TaskThumbnail images={task.images} className="size-12" />

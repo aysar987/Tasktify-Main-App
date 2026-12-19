@@ -38,6 +38,8 @@ export type Task = {
   location: string;
   /** Why `location` is only the general area: not taken yet, or the task ended over 7 days ago. */
   addressHidden?: "until_assigned" | "expired";
+  /** Map point of the address, when picked on the map; only sent with the full address. */
+  point?: { lat: number; lng: number };
   budget: number;
   date: string;
   status: TaskStatus;
@@ -109,6 +111,8 @@ export type Conversation = {
   closesAt?: string;
   /** True once the task ended more than 7 days ago: messages can be read but not sent. */
   readOnly: boolean;
+  /** True when the viewer blocked the other participant. */
+  blocked: boolean;
 };
 
 export type ConversationTask = {
@@ -229,4 +233,18 @@ export type Payment = {
   /** When the provider confirmed receiving the cash. */
   cashConfirmedAt?: string;
   createdAt: string;
+};
+
+/** A user report, for the admin page. */
+export type Report = {
+  id: string;
+  reporterName: string;
+  reportedUserId?: string;
+  reportedUserName: string;
+  targetType: "conversation" | "listing";
+  targetId: string;
+  reason: string;
+  status: "open" | "resolved";
+  createdAt: string;
+  resolvedAt?: string;
 };

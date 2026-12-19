@@ -11,7 +11,9 @@ import { rupiah, serviceUnitLabels } from "@/lib/format";
 import { midtransClientKey, midtransSnapScriptUrl } from "@/lib/midtrans";
 import type { MarketplaceListing, MarketplaceListingService, PaymentMethod } from "@/types";
 import { PaymentOptions, StepField, StepProgress, wizardCard } from "./request-task-form";
+import { LocationPicker, type LocationValue } from "./location-picker";
 import { RequiredNote, inputClass, neutralButton, primaryButton, secondaryButton } from "./ui";
+import { detailHref } from "@/lib/links";
 
 // Must match the backend's minimum task budget (createTaskInput.Budget).
 const MINIMUM_ORDER = 15000;
@@ -34,6 +36,8 @@ export function ServiceOrderForm({ listingId, serviceIndex }: { listingId: strin
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState<"forward" | "backward">("forward");
   const [location, setLocation] = useState("");
+  // Map point of the address (optional).
+  const [place, setPlace] = useState<Omit<LocationValue, "address">>({});
   const [schedule, setSchedule] = useState("");
   const [note, setNote] = useState("");
   const [quantity, setQuantity] = useState(1);
@@ -61,7 +65,7 @@ export function ServiceOrderForm({ listingId, serviceIndex }: { listingId: strin
     return (
       <div className={wizardCard}>
         <p role="alert" className="font-semibold text-danger-fg">{loadError}</p>
-        <Link href={`/market/${encodeURIComponent(listingId)}`} className={`${secondaryButton} w-fit`}>
+        <Link href={detailHref("market", listingId)} className={`${secondaryButton} w-fit`}>
           Kembali ke lapak
         </Link>
       </div>
@@ -122,6 +126,8 @@ export function ServiceOrderForm({ listingId, serviceIndex }: { listingId: strin
       const { task, payment } = await createTask({
         title: `${service.name} - ${listing.name}`.slice(0, 160),
         location: location.trim(),
+        point: place.point,
+        placeId: place.placeId,
         budget: total,
         schedule: new Date(schedule).toISOString(),
         note: (note.trim() ? `${orderLine}\n\nCatatan pembeli: ${note.trim()}` : orderLine).slice(0, 2000),
@@ -130,7 +136,7 @@ export function ServiceOrderForm({ listingId, serviceIndex }: { listingId: strin
         method,
       });
       if (method === "online") {
-        const open = () => router.push(`/tasks/${task.id}`);
+        const open = () => router.push(detailHref("tasks", task.id));
         if (payment?.snapToken && window.snap) {
           window.snap.pay(payment.snapToken, { onSuccess: open, onPending: open, onError: open, onClose: open });
         } else {
@@ -168,18 +174,18 @@ export function ServiceOrderForm({ listingId, serviceIndex }: { listingId: strin
           <div key={step} className={direction === "forward" ? "wizard-slide-forward" : "wizard-slide-backward"}>
             {step === 0 && (
               <fieldset className="space-y-5">
-                <StepField label="Tempat pengerjaan" helper="Diisi dari alamat di profil Anda. Ubah jika pengerjaan di tempat lain.">
-                  <input
-                    value={location}
-                    onChange={(event) => {
-                      setLocation(event.target.value);
-                      setError("");
-                    }}
-                    maxLength={200}
-                    className={inputClass}
-                    placeholder="Alamat lengkap atau patokan lokasi"
-                  />
-                </StepField>
+                <LocationPicker
+                  label="Tempat pengerjaan"
+                  helper="Diisi dari alamat di profil Anda. Ubah jika pengerjaan di tempat lain."
+                  value={{ address: location, ...place }}
+                  onChange={({ address, ...rest }) => {
+                    setLocation(address);
+                    setPlace(rest);
+                    setError("");
+                  }}
+                  maxLength={200}
+                  placeholder="Alamat lengkap atau patokan lokasi"
+                />
                 <StepField label="Jadwal yang diinginkan">
                   <input
                     type="datetime-local"

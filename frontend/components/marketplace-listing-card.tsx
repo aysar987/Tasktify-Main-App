@@ -4,12 +4,13 @@ import Link from "next/link";
 import { rupiah } from "@/lib/format";
 import type { MarketplaceListing } from "@/types";
 import { RatingBadge } from "@/components/rating-badge";
+import { detailHref } from "@/lib/links";
 
 /** Lapak card used on Beranda and /market. The whole card is one link. */
 export function MarketplaceListingCard({ listing }: { listing: MarketplaceListing }) {
   return (
     <Link
-      href={`/market/${listing.id}`}
+      href={detailHref("market", listing.id)}
       className="card-hover focus-ring card group flex h-full flex-col overflow-hidden transition hover:border-field"
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-image-empty">

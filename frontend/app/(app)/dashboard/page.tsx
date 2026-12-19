@@ -9,6 +9,7 @@ import { primaryButton, secondaryButton } from "@/components/ui";
 import { verificationHref } from "@/components/verification-gate";
 import { getBanners, getMarketplaceListings, getProfile } from "@/lib/api";
 import { getSupabase } from "@/lib/supabase";
+import { appHref } from "@/lib/links";
 import type { Banner, MarketplaceListing, Profile } from "@/types";
 
 type Slide = { kind: "photo"; banner: Banner };
@@ -193,7 +194,7 @@ export default function DashboardPage() {
                     className="pointer-events-none h-full w-full"
                   />
                 </picture>
-                <Link href={slide.banner.href} onClick={(event) => { if (didDrag.current) event.preventDefault(); }} className="absolute inset-0" aria-label="Buka banner" />
+                <Link href={appHref(slide.banner.href)} onClick={(event) => { if (didDrag.current) event.preventDefault(); }} className="absolute inset-0" aria-label="Buka banner" />
               </div>
             ))}
           </div>

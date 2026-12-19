@@ -1,6 +1,34 @@
-import { deletePushSubscription, getPushConfig, savePushSubscription } from "@/lib/api";
+import { Capacitor } from "@capacitor/core";
+import { PushNotifications } from "@capacitor/push-notifications";
+import { deleteDeviceToken, deletePushSubscription, getPushConfig, saveDeviceToken, savePushSubscription } from "@/lib/api";
+import { isNativeApp } from "@/lib/native";
+
+// The Android/iOS app gets pushes through FCM (@capacitor/push-notifications);
+// browsers keep using Web Push. Callers use the same functions for both.
+
+const DEVICE_TOKEN_KEY = "tasktify_device_token";
+let nativeListenerAdded = false;
+
+function addNativeTokenListener() {
+  if (nativeListenerAdded) return;
+  nativeListenerAdded = true;
+  void PushNotifications.addListener("registration", ({ value }) => {
+    localStorage.setItem(DEVICE_TOKEN_KEY, value);
+    void saveDeviceToken(value, Capacitor.getPlatform() === "ios" ? "ios" : "android").catch(() => undefined);
+  });
+}
+
+/** Notification permission, the same way in the app and in a browser. */
+export async function pushPermission(): Promise<NotificationPermission> {
+  if (isNativeApp()) {
+    const { receive } = await PushNotifications.checkPermissions();
+    return receive === "granted" ? "granted" : receive === "denied" ? "denied" : "default";
+  }
+  return Notification.permission;
+}
 
 export function pushSupported() {
+  if (isNativeApp()) return true;
   return (
     typeof window !== "undefined" &&
     "serviceWorker" in navigator &&
@@ -27,7 +55,8 @@ function toApplicationServerKey(base64Url: string) {
 
 export async function pushAvailableOnServer() {
   try {
-    return (await getPushConfig()).enabled;
+    const config = await getPushConfig();
+    return isNativeApp() ? Boolean(config.appEnabled) : config.enabled;
   } catch {
     return false;
   }
@@ -35,6 +64,13 @@ export async function pushAvailableOnServer() {
 
 /** Subscribes this device (when permission is already granted) and registers it with the API. */
 export async function syncPushSubscription() {
+  if (isNativeApp()) {
+    if ((await pushPermission()) !== "granted" || !(await pushAvailableOnServer())) return false;
+    addNativeTokenListener();
+    // The token arrives in the "registration" listener.
+    await PushNotifications.register();
+    return true;
+  }
   if (!pushSupported() || Notification.permission !== "granted") return false;
   const config = await getPushConfig();
   if (!config.enabled) return false;
@@ -50,6 +86,11 @@ export async function syncPushSubscription() {
 }
 
 export async function enablePush(): Promise<NotificationPermission> {
+  if (isNativeApp()) {
+    const { receive } = await PushNotifications.requestPermissions();
+    if (receive === "granted") await syncPushSubscription();
+    return receive === "granted" ? "granted" : receive === "denied" ? "denied" : "default";
+  }
   const permission = await Notification.requestPermission();
   if (permission === "granted") await syncPushSubscription();
   return permission;
@@ -57,6 +98,12 @@ export async function enablePush(): Promise<NotificationPermission> {
 
 /** Removes this device's subscription, e.g. on logout so the next user is not notified for the previous account. */
 export async function disablePush() {
+  if (isNativeApp()) {
+    const token = localStorage.getItem(DEVICE_TOKEN_KEY);
+    if (token) await deleteDeviceToken(token).catch(() => undefined);
+    localStorage.removeItem(DEVICE_TOKEN_KEY);
+    return;
+  }
   if (!pushSupported()) return;
   try {
     const registration = await navigator.serviceWorker.ready;
