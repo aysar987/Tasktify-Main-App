@@ -4,7 +4,7 @@ import { Briefcase, Bell, ChevronDown, Home, LogOut, MessageSquareText, Search, 
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { getProfile, getUnreadConversationCount } from "@/lib/api";
 import { CHAT_UNREAD_CHANGED } from "@/lib/chat-events";
 import { useConversationOpen } from "@/lib/chat-view";
@@ -12,6 +12,7 @@ import { disablePush } from "@/lib/push";
 import { getSupabase } from "@/lib/supabase";
 import type { Profile } from "@/types";
 import { Brand } from "./brand";
+import { PullToRefresh } from "./pull-to-refresh";
 
 const baseNavigation = [
   { href: "/dashboard", label: "Beranda", icon: Home },
@@ -19,7 +20,8 @@ const baseNavigation = [
   { href: "/notifications", label: "Notifikasi", icon: Bell },
   { href: "/chat", label: "Chat", icon: MessageSquareText },
   { href: "/manage-listing", label: "Kelola Lapak", icon: Store },
-];
+  // The app leaves lapak management to the website.
+].filter((item) => !(process.env.NEXT_PUBLIC_MOBILE_BUILD && item.href === "/manage-listing"));
 
 function UnreadBadge({ count, className = "" }: { count: number; className?: string }) {
   return (
@@ -99,6 +101,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  const [refreshKey, setRefreshKey] = useState(0);
+  // Remounting the page re-runs its data loading.
+  const remountPage = useCallback(() => setRefreshKey((key) => key + 1), []);
   const isHome = pathname === "/dashboard";
   const navigation =
     profile?.role === "admin"
@@ -215,9 +220,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 : "bg-canvas px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-8 lg:px-10 lg:pb-[72px] lg:pt-11"
           }`}
         >
-          {fullBleed || legacyPadding || isHome ? children : <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-8">{children}</div>}
+          <Fragment key={refreshKey}>
+            {fullBleed || legacyPadding || isHome ? children : <div className="mx-auto flex w-full max-w-[1100px] flex-col gap-8">{children}</div>}
+          </Fragment>
         </main>
       </div>
+
+      <PullToRefresh disabled={conversationOpen} onRefresh={remountPage} />
 
       {/* Mobile bottom navbar: same menu, same position. */}
       {!conversationOpen && (

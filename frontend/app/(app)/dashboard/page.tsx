@@ -1,23 +1,27 @@
 "use client";
 
-import { ChevronDown, LogOut, Search, ShieldAlert } from "lucide-react";
+import { ChevronDown, ChevronRight, LogOut, Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { MarketplaceListingCard } from "@/components/marketplace-listing-card";
 import { primaryButton, secondaryButton } from "@/components/ui";
-import { verificationHref } from "@/components/verification-gate";
-import { getBanners, getMarketplaceListings, getProfile } from "@/lib/api";
+import { getBanners, getMarketplaceListings, getProfile, getTasks } from "@/lib/api";
 import { getSupabase } from "@/lib/supabase";
-import { appHref } from "@/lib/links";
-import type { Banner, MarketplaceListing, Profile } from "@/types";
+import { appHref, detailHref } from "@/lib/links";
+import { taskStatusLabel } from "@/lib/task-status";
+import type { Banner, MarketplaceListing, Profile, Task, TaskStatus } from "@/types";
 
 type Slide = { kind: "photo"; banner: Banner };
+
+// Orders that are taken or being worked on; shown as a bar above the bottom navbar.
+const ACTIVE_STATUSES: TaskStatus[] = ["waiting", "scheduled", "ongoing", "pending_confirmation"];
 
 export default function DashboardPage() {
   const [profile, setProfile] = useState<Profile>();
   const [listings, setListings] = useState<MarketplaceListing[]>([]);
   const [banners, setBanners] = useState<Banner[]>([]);
+  const [activeTasks, setActiveTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeSlide, setActiveSlide] = useState(0);
   const [trackIndex, setTrackIndex] = useState(1);
@@ -38,6 +42,10 @@ export default function DashboardPage() {
         setBanners(nextBanners);
       })
       .finally(() => setLoading(false));
+    // Separate from the page data: a failure here only hides the bar.
+    getTasks()
+      .then((tasks) => setActiveTasks(tasks.filter((task) => ACTIVE_STATUSES.includes(task.status))))
+      .catch(() => setActiveTasks([]));
   }, []);
 
   useEffect(() => {
@@ -106,7 +114,6 @@ export default function DashboardPage() {
     window.location.assign("/login");
   }
 
-  const unverified = profile && profile.verification?.status !== "verified";
   const shortcuts = [
     { href: "/create-task", image: "/images/AddTask.svg", alt: "Add Task", title: "Buat Task", text: "Minta bantuan orang lain" },
     { href: "/penyedia", image: "/images/DoTask.svg", alt: "Do Task", title: "Ambil Task", text: "Kerjakan task, dapat penghasilan" },
@@ -282,15 +289,6 @@ export default function DashboardPage() {
                 {profile?.fullName || profile?.username || "Pengguna"}
               </h1>
             </div>
-            {unverified && (
-              <div className="flex items-center gap-2.5 rounded-pill bg-warn-bg py-1.5 pl-3.5 pr-1.5 text-meta font-semibold text-warn-fg">
-                <ShieldAlert className="size-[18px] shrink-0" strokeWidth={2} />
-                <span>Akun belum terverifikasi</span>
-                <Link href={verificationHref("/dashboard")} className="focus-ring inline-flex h-8 items-center rounded-pill bg-white px-4 text-small font-bold text-warn-fg shadow-chip hover:bg-canvas">
-                  Verifikasi
-                </Link>
-              </div>
-            )}
           </>
         )}
       </section>
@@ -354,6 +352,31 @@ export default function DashboardPage() {
             )}
         </div>
       </section>
+
+      {activeTasks.length > 0 && (
+        <>
+          {/* Room so the fixed bar never covers the last cards. */}
+          <div aria-hidden className="h-20" />
+          <Link
+            href={activeTasks.length === 1 ? detailHref("tasks", activeTasks[0].id) : "/activity"}
+            className="focus-ring fixed inset-x-3 bottom-[calc(80px+env(safe-area-inset-bottom))] z-30 flex items-center gap-3 rounded-card bg-surface px-4 py-3 shadow-xl ring-1 ring-line lg:inset-x-auto lg:bottom-6 lg:right-6 lg:w-[380px]"
+          >
+            <span className="relative grid size-10 shrink-0 place-items-center rounded-full bg-tint">
+              <span className="size-2.5 animate-ping rounded-full bg-link" />
+              <span className="absolute size-2.5 rounded-full bg-link" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-small font-semibold text-muted">
+                {activeTasks[0].perspective === "provider" ? "Pekerjaan aktif" : "Pesanan aktif"} · {taskStatusLabel(activeTasks[0].status)}
+              </span>
+              <span className="block truncate text-[15px] font-extrabold text-ink">
+                {activeTasks.length === 1 ? activeTasks[0].title : `${activeTasks[0].title} +${activeTasks.length - 1} lainnya`}
+              </span>
+            </span>
+            <ChevronRight className="size-5 shrink-0 text-muted" />
+          </Link>
+        </>
+      )}
       </div>
       </div>
     </>

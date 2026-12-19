@@ -30,7 +30,11 @@ const nextConfig: NextConfig = isMobile
       output: "export",
       images: { unoptimized: true },
       // No Nginx /api proxy inside the app: call the API domain directly.
-      env: { NEXT_PUBLIC_API_URL: process.env.MOBILE_API_URL ?? "https://api.tasktify.id" },
+      env: {
+        NEXT_PUBLIC_API_URL: process.env.MOBILE_API_URL ?? "https://api.tasktify.id",
+        // Read while rendering, so the exported HTML already matches the app (no hydration flash).
+        NEXT_PUBLIC_MOBILE_BUILD: "1",
+      },
       turbopack: { root: projectRoot },
     }
   : {
