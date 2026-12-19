@@ -126,7 +126,7 @@ function TaskDetailPage({ query }: { query: ReadonlyURLSearchParams }) {
                 }}
               />
               {task.provider && working && (
-                <LiveLocation taskId={task.id} perspective={perspective} active={task.status === "ongoing"} />
+                <LiveLocation task={task} perspective={perspective} />
               )}
             </>
           )}
