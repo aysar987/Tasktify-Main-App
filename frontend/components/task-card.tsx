@@ -4,6 +4,7 @@ import { rupiah } from "@/lib/format";
 import type { Task } from "@/types";
 import { TaskThumbnail } from "./task-photos";
 import { StatusBadge, secondaryButton } from "./ui";
+import { detailHref } from "@/lib/links";
 
 /**
  * Task row card (Activity, Task tersedia): photo, status and title, schedule
@@ -12,7 +13,7 @@ import { StatusBadge, secondaryButton } from "./ui";
 export function TaskCard({
   task,
   highlighted = false,
-  href = `/tasks/${task.id}`,
+  href = detailHref("tasks", task.id),
   showStatus = true,
 }: {
   task: Task;

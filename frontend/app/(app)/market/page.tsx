@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
+"use client";
+
+import type { ReadonlyURLSearchParams } from "next/navigation";
+import { withSearchParams } from "@/components/search-params";
 import { MarketplaceBrowser } from "@/components/marketplace-browser";
 
-export const metadata: Metadata = {
-  title: "Market",
-};
+export default withSearchParams(MarketPage);
 
-export default async function MarketPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const { q } = await searchParams;
-  return <MarketplaceBrowser title="Market" initialQuery={q} />;
+function MarketPage({ query }: { query: ReadonlyURLSearchParams }) {
+  return <MarketplaceBrowser title="Market" initialQuery={query.get("q") ?? undefined} />;
 }

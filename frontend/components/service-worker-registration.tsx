@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
+import { isNativeApp } from "@/lib/native";
 
 export function ServiceWorkerRegistration() {
   useEffect(() => {
-    if (!("serviceWorker" in navigator)) return;
+    // The app ships its files inside the APK and gets pushes through FCM: no service worker.
+    if (isNativeApp() || !("serviceWorker" in navigator)) return;
 
     const register = () => {
       navigator.serviceWorker.register("/sw.js").catch((error: unknown) => {

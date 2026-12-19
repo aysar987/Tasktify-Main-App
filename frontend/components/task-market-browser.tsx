@@ -8,6 +8,7 @@ import type { AccountVerification, Task } from "@/types";
 import { TaskMarketCard } from "./task-market-card";
 import { PageSection, SearchHero } from "./ui";
 import { VerificationGate } from "./verification-gate";
+import { detailHref } from "@/lib/links";
 
 export function TaskMarketBrowser({ title, initialQuery = "" }: { title: string; initialQuery?: string }) {
   const [query, setQuery] = useState(initialQuery);
@@ -86,7 +87,7 @@ export function TaskMarketBrowser({ title, initialQuery = "" }: { title: string;
           {activeTask && (
             <div className="rounded-card border border-line bg-tint p-5 text-[15px] font-semibold text-ink">
               Anda masih mengerjakan task{" "}
-              <Link href={`/tasks/${activeTask.id}`} className="focus-ring rounded font-bold text-link underline underline-offset-2 hover:text-link-hover">
+              <Link href={detailHref("tasks", activeTask.id)} className="focus-ring rounded font-bold text-link underline underline-offset-2 hover:text-link-hover">
                 {activeTask.title}
               </Link>
               . Selesaikan atau batalkan task itu dulu untuk bisa mengambil task lain dari sini.

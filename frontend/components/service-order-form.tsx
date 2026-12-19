@@ -13,6 +13,7 @@ import type { MarketplaceListing, MarketplaceListingService, PaymentMethod } fro
 import { PaymentOptions, StepField, StepProgress, wizardCard } from "./request-task-form";
 import { LocationPicker, type LocationValue } from "./location-picker";
 import { RequiredNote, inputClass, neutralButton, primaryButton, secondaryButton } from "./ui";
+import { detailHref } from "@/lib/links";
 
 // Must match the backend's minimum task budget (createTaskInput.Budget).
 const MINIMUM_ORDER = 15000;
@@ -64,7 +65,7 @@ export function ServiceOrderForm({ listingId, serviceIndex }: { listingId: strin
     return (
       <div className={wizardCard}>
         <p role="alert" className="font-semibold text-danger-fg">{loadError}</p>
-        <Link href={`/market/${encodeURIComponent(listingId)}`} className={`${secondaryButton} w-fit`}>
+        <Link href={detailHref("market", listingId)} className={`${secondaryButton} w-fit`}>
           Kembali ke lapak
         </Link>
       </div>
@@ -135,7 +136,7 @@ export function ServiceOrderForm({ listingId, serviceIndex }: { listingId: strin
         method,
       });
       if (method === "online") {
-        const open = () => router.push(`/tasks/${task.id}`);
+        const open = () => router.push(detailHref("tasks", task.id));
         if (payment?.snapToken && window.snap) {
           window.snap.pay(payment.snapToken, { onSuccess: open, onPending: open, onError: open, onClose: open });
         } else {

@@ -1,6 +1,6 @@
 import { normalizeOperatingHours } from "@/lib/opening-hours";
 import { getSupabase } from "@/lib/supabase";
-import type { Banner, Conversation, Message, Notification, MarketplaceListing, MarketplaceListingService, Payment, PaymentMethod, Profile, Provider, ProviderVerificationStatus, Rating, Task, TaskClient, TaskLocation, TaskPerspective, TaskStatus, TermsStatus, UsernameCheck } from "@/types";
+import type { Banner, Conversation, Message, Notification, MarketplaceListing, MarketplaceListingService, Payment, PaymentMethod, Profile, Provider, ProviderVerificationStatus, Rating, Report, Task, TaskClient, TaskLocation, TaskPerspective, TaskStatus, TermsStatus, UsernameCheck } from "@/types";
 
 const apiBaseUrl = (
   process.env.NEXT_PUBLIC_API_URL ??
@@ -419,8 +419,52 @@ export async function markConversationRead(conversationId: string) {
   });
 }
 
-export async function getPushConfig(): Promise<{ publicKey: string; enabled: boolean }> {
-  return apiRequest<{ publicKey: string; enabled: boolean }>("/push/public-key");
+type PushConfig = { publicKey: string; enabled: boolean; appEnabled?: boolean };
+
+/** enabled: Web Push for browsers; appEnabled: FCM for the Android/iOS app. */
+export async function getPushConfig(): Promise<PushConfig> {
+  return apiRequest<PushConfig>("/push/public-key");
+}
+
+export async function saveDeviceToken(token: string, platform: "android" | "ios") {
+  await apiRequest<void>("/push/devices", { method: "POST", body: JSON.stringify({ token, platform }) });
+}
+
+export async function deleteDeviceToken(token: string) {
+  await apiRequest<void>("/push/devices", { method: "DELETE", body: JSON.stringify({ token }) });
+}
+
+/** Permanently deletes the signed-in account (app data and sign-in). */
+export async function deleteAccount() {
+  await apiRequest<void>("/me", { method: "DELETE" });
+}
+
+export async function blockConversationUser(conversationId: string, block: boolean) {
+  await apiRequest<void>(`/conversations/${encodeURIComponent(conversationId)}/block`, {
+    method: block ? "POST" : "DELETE",
+  });
+}
+
+export async function reportConversation(conversationId: string, reason: string) {
+  await apiRequest<void>(`/conversations/${encodeURIComponent(conversationId)}/report`, {
+    method: "POST",
+    body: JSON.stringify({ reason }),
+  });
+}
+
+export async function reportMarketplaceListing(listingId: string, reason: string) {
+  await apiRequest<void>(`/marketplace/listings/${encodeURIComponent(listingId)}/report`, {
+    method: "POST",
+    body: JSON.stringify({ reason }),
+  });
+}
+
+export async function getAdminReports(status: "open" | "resolved" = "open"): Promise<Report[]> {
+  return apiRequest<Report[]>(`/admin/reports?status=${status}`);
+}
+
+export async function resolveReport(id: string) {
+  await apiRequest<void>(`/admin/reports/${encodeURIComponent(id)}/resolve`, { method: "POST" });
 }
 
 export async function savePushSubscription(subscription: PushSubscriptionJSON) {

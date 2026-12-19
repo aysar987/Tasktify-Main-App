@@ -3,6 +3,7 @@
 import { ShieldAlert } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AdminBannerManager } from "@/components/admin-banner-manager";
+import { AdminReportList } from "@/components/admin-report-list";
 import { AdminListingCard } from "@/components/admin-listing-card";
 import { AdminProviderCard } from "@/components/admin-provider-card";
 import { PageHeader, chipActiveClass, chipClass } from "@/components/ui";
@@ -20,6 +21,7 @@ const sections = [
   { value: "providers", label: "Verifikasi akun" },
   { value: "listings", label: "Lapak" },
   { value: "banners", label: "Banner dashboard" },
+  { value: "reports", label: "Laporan" },
 ] as const;
 
 export default function AdminPage() {
@@ -90,7 +92,7 @@ export default function AdminPage() {
   return (
     <>
       <PageHeader
-        title={section === "providers" ? "Verifikasi akun" : section === "listings" ? "Lapak" : "Banner dashboard"}
+        title={section === "providers" ? "Verifikasi akun" : section === "listings" ? "Lapak" : section === "reports" ? "Laporan" : "Banner dashboard"}
       />
       <div className="flex flex-wrap gap-2 self-start rounded-help border border-line bg-white p-1.5">
         {sections.map((item) => (
@@ -105,7 +107,9 @@ export default function AdminPage() {
           </button>
         ))}
       </div>
-      {section === "banners" ? (
+      {section === "reports" ? (
+        <AdminReportList />
+      ) : section === "banners" ? (
         <AdminBannerManager />
       ) : section === "listings" ? (
         <>

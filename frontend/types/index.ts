@@ -111,6 +111,8 @@ export type Conversation = {
   closesAt?: string;
   /** True once the task ended more than 7 days ago: messages can be read but not sent. */
   readOnly: boolean;
+  /** True when the viewer blocked the other participant. */
+  blocked: boolean;
 };
 
 export type ConversationTask = {
@@ -231,4 +233,18 @@ export type Payment = {
   /** When the provider confirmed receiving the cash. */
   cashConfirmedAt?: string;
   createdAt: string;
+};
+
+/** A user report, for the admin page. */
+export type Report = {
+  id: string;
+  reporterName: string;
+  reportedUserId?: string;
+  reportedUserName: string;
+  targetType: "conversation" | "listing";
+  targetId: string;
+  reason: string;
+  status: "open" | "resolved";
+  createdAt: string;
+  resolvedAt?: string;
 };

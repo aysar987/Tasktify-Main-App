@@ -8,3 +8,7 @@ coverage
 *.log
 *.tsbuildinfo
 
+# Android app and its static build: not part of the web image
+android
+out
+assets

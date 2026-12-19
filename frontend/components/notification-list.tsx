@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getNotifications, markNotificationRead } from "@/lib/api";
 import { readableNotification } from "@/lib/task-status";
+import { appHref } from "@/lib/links";
 import type { Notification } from "@/types";
 
 export function NotificationList() {
@@ -76,7 +77,7 @@ export function NotificationList() {
         return (
           <Link
             key={item.id}
-            href={item.href || "#"}
+            href={item.href ? appHref(item.href) : "#"}
             onClick={() => void read(item)}
             className={`card-hover focus-ring flex items-start gap-4 rounded-card border px-5 py-[18px] transition ${unread ? "border-line bg-soft-blue" : "border-line bg-white hover:bg-canvas"}`}
           >

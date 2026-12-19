@@ -1,13 +1,15 @@
+"use client";
+
+import type { ReadonlyURLSearchParams } from "next/navigation";
+import { withSearchParams } from "@/components/search-params";
 import Image from "next/image";
 import Link from "next/link";
 import { outlineButton, primaryButton } from "@/components/ui";
 
-export default async function TaskSubmittedPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ task?: string }>;
-}) {
-  const { task } = await searchParams;
+export default withSearchParams(TaskSubmittedPage);
+
+function TaskSubmittedPage({ query }: { query: ReadonlyURLSearchParams }) {
+  const task = query.get("task") ?? undefined;
   // The new task waits for a provider, so open the "Menunggu" tab and highlight it.
   const activityHref = task ? `/activity?tab=menunggu&new=${encodeURIComponent(task)}` : "/activity?tab=menunggu";
   return (
